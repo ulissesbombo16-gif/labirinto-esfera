@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Labirinto da Esfera — Mobile Tilt</title>
+  <title>Labirinto da Esfera — 10 Fases, Áudio e Vibração</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,7 +13,7 @@
 
     body {
       margin: 0;
-      padding: 14px;
+      padding: 12px;
       min-height: 100dvh;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%, #020617 100%);
@@ -22,23 +22,24 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 9px;
       overflow-x: hidden;
     }
 
     .app {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .title-wrap {
@@ -58,62 +59,71 @@
 
     h1 {
       margin: 0;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
     }
 
     .subtitle {
       margin: 2px 0 0;
-      font-size: 12px;
+      font-size: 11.5px;
       color: #94a3b8;
     }
 
     .hud-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .timer-box {
+    .stat-box {
       background: #0f172a;
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 5px 10px;
+      padding: 4px 9px;
       text-align: right;
+      min-width: 54px;
     }
 
-    .timer-label {
+    .stat-label {
       display: block;
-      font-size: 10px;
+      font-size: 9px;
       text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: #94a3b8;
     }
 
-    .timer-value {
-      font-size: 14px;
+    .stat-value {
+      font-size: 13px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: #34d399;
     }
 
-    /* Indicador visual de nível (bolha de inclinação) */
+    .stat-value.warn {
+      color: #fb7185;
+    }
+
+    .stat-value.gold {
+      color: #fbbf24;
+    }
+
     .tilt-meter {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: #0f172a;
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 4px 8px;
+      padding: 3px 7px;
     }
 
     .bubble-ring {
       position: relative;
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 1px solid rgba(148, 163, 184, 0.4);
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, rgba(2, 6, 23, 0.9) 100%);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, rgba(2, 6, 23, 0.92) 100%);
       flex-shrink: 0;
     }
 
@@ -144,8 +154,8 @@
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      min-height: 300px;
-      max-height: 64dvh;
+      min-height: 290px;
+      max-height: 62dvh;
       margin: 0 auto;
       padding: 10px;
       border-radius: 18px;
@@ -158,8 +168,8 @@
       display: block;
       width: 100%;
       height: 100%;
-      min-width: 280px;
-      min-height: 280px;
+      min-width: 270px;
+      min-height: 270px;
       border-radius: 12px;
       background: #0b1120;
       outline: none;
@@ -170,15 +180,15 @@
       position: absolute;
       inset: 10px;
       border-radius: 12px;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.8);
       backdrop-filter: blur(3px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       text-align: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .hidden {
@@ -187,7 +197,7 @@
 
     .overlay h2 {
       margin: 0;
-      font-size: 21px;
+      font-size: 20px;
       color: #ffffff;
     }
 
@@ -196,25 +206,25 @@
       font-size: 13px;
       line-height: 1.45;
       color: #cbd5e1;
-      max-width: 320px;
+      max-width: 330px;
     }
 
     .tip-box {
       font-size: 11px;
       color: #94a3b8;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 8px 12px;
-      max-width: 310px;
+      padding: 7px 11px;
+      max-width: 320px;
     }
 
     .btn-primary {
       margin-top: 4px;
       border: none;
       border-radius: 12px;
-      padding: 13px 30px;
-      font-size: 15px;
+      padding: 12px 26px;
+      font-size: 14px;
       font-weight: 800;
       color: #052e16;
       background: #10b981;
@@ -228,8 +238,8 @@
     .btn-secondary {
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 12px;
+      padding: 7px 10px;
+      font-size: 11.5px;
       font-weight: 600;
       color: #e2e8f0;
       background: #0f172a;
@@ -238,6 +248,11 @@
 
     .btn-secondary:hover {
       background: #1e293b;
+    }
+
+    .btn-secondary.active-toggle {
+      border-color: #34d399;
+      color: #6ee7b7;
     }
 
     .btn-calibrate {
@@ -250,21 +265,21 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
+      gap: 8px;
+      padding: 8px 11px;
       border-radius: 14px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid #1e293b;
     }
 
     .sens-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
+      gap: 7px;
+      font-size: 11.5px;
       color: #cbd5e1;
       flex: 1;
-      min-width: 155px;
+      min-width: 125px;
     }
 
     .sens-wrap input {
@@ -275,7 +290,8 @@
     .actions-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .status-row {
@@ -286,27 +302,37 @@
       font-size: 11px;
       color: #94a3b8;
       padding: 0 4px;
+      flex-wrap: wrap;
     }
 
-    .dots {
+    .level-pills {
       display: flex;
-      gap: 6px;
-      flex-shrink: 0;
+      gap: 4px;
+      flex-wrap: wrap;
     }
 
-    .dot-btn {
-      width: 10px;
-      height: 10px;
-      padding: 0;
-      border: none;
-      border-radius: 50%;
-      background: #475569;
+    .lvl-btn {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 10.5px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .dot-btn.active {
-      background: #34d399;
-      transform: scale(1.2);
+    .lvl-btn.active {
+      background: #10b981;
+      color: #052e16;
+      border-color: #34d399;
+    }
+
+    .lvl-btn.cleared {
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
     }
 
     .toast {
@@ -314,7 +340,7 @@
       top: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.96);
       border: 1px solid #475569;
       color: #f8fafc;
       font-size: 12px;
@@ -341,11 +367,10 @@
           <span class="dot"></span>
           <h1>Labirinto da Esfera</h1>
         </div>
-        <p id="levelSubtitle" class="subtitle">Fase 1 de 4 · Primeiros Passos</p>
+        <p id="levelSubtitle" class="subtitle">Fase 1 de 10 · Primeiros Passos</p>
       </div>
 
       <div class="hud-right">
-        <!-- Bolha de nível para feedback visual da inclinação -->
         <div class="tilt-meter" title="Nível de inclinação do aparelho">
           <div class="bubble-ring">
             <div class="bubble-cross"></div>
@@ -354,28 +379,38 @@
           <button id="calibrateBtn" type="button" class="btn-secondary btn-calibrate">Zerar</button>
         </div>
 
-        <div class="timer-box">
-          <span class="timer-label">Tempo</span>
-          <span id="timerDisplay" class="timer-value">00.0s</span>
+        <div class="stat-box">
+          <span class="stat-label">Recorde</span>
+          <span id="bestDisplay" class="stat-value gold">--.-s</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Quedas</span>
+          <span id="fallsDisplay" class="stat-value warn">0</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Tempo</span>
+          <span id="timerDisplay" class="stat-value">00.0s</span>
         </div>
       </div>
     </header>
 
     <div class="board-wrap">
-      <canvas id="gameCanvas" width="500" height="500" tabindex="0"></canvas>
+      <canvas id="gameCanvas" width="520" height="520" tabindex="0"></canvas>
 
       <div id="startOverlay" class="overlay">
         <h2 id="overlayTitle">Fase 1: Primeiros Passos</h2>
-        <p id="overlayDesc">Segure o celular na posição confortável e toque em Iniciar. A inclinação atual será definida automaticamente como ponto neutro.</p>
+        <p id="overlayDesc">Segure o celular na posição confortável e toque em Iniciar.</p>
         <div class="tip-box">
-          Dica: se mudar de postura durante o jogo, toque em <strong>Zerar</strong> no topo para recalibrar o centro.
+          <strong>Buracos negros</strong> puxam a esfera ao redor e engolem no centro. <strong>Blocos de laser</strong> disparam em ciclos — passe quando apagarem!
         </div>
         <button id="startBtn" type="button" class="btn-primary">Iniciar e Ativar Sensor</button>
       </div>
 
       <div id="winOverlay" class="overlay hidden">
         <h2 id="winTitle">Fase Concluída!</h2>
-        <p id="winTimeText">Tempo final: 00.0s</p>
+        <p id="winStatsText">Tempo: 00.0s · Quedas: 0</p>
         <div class="actions-wrap">
           <button id="replayLevelBtn" type="button" class="btn-secondary">Jogar Novamente</button>
           <button id="nextLevelBtn" type="button" class="btn-primary">Próxima Fase →</button>
@@ -387,18 +422,20 @@
 
     <div class="controls-bar">
       <div class="sens-wrap">
-        <label for="sensitivityRange">Sensibilidade:</label>
-        <input id="sensitivityRange" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+        <label for="sensitivityRange">Sensib.:</label>
+        <input id="sensitivityRange" type="range" min="0.5" max="2.1" step="0.1" value="1.0" />
       </div>
       <div class="actions-wrap">
-        <button id="invertYBtn" type="button" class="btn-secondary" title="Inverter eixo vertical caso necessário">Inverter Y</button>
+        <button id="soundBtn" type="button" class="btn-secondary active-toggle" title="Ativar/desativar sons">Som: ON</button>
+        <button id="vibrateBtn" type="button" class="btn-secondary active-toggle" title="Ativar/desativar vibração">Vibra: ON</button>
+        <button id="invertYBtn" type="button" class="btn-secondary" title="Inverter eixo vertical">Inverter Y</button>
         <button id="resetLevelBtn" type="button" class="btn-secondary">Reiniciar</button>
       </div>
     </div>
 
     <div class="status-row">
       <span id="sensorStatus">Sensor: toque em Iniciar para ativar</span>
-      <div id="levelDots" class="dots"></div>
+      <div id="levelPills" class="level-pills"></div>
     </div>
   </div>
 
@@ -414,129 +451,495 @@
     const replayLevelBtn = document.getElementById('replayLevelBtn');
     const nextLevelBtn = document.getElementById('nextLevelBtn');
     const invertYBtn = document.getElementById('invertYBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const vibrateBtn = document.getElementById('vibrateBtn');
     const sensitivityRange = document.getElementById('sensitivityRange');
     const timerDisplay = document.getElementById('timerDisplay');
+    const fallsDisplay = document.getElementById('fallsDisplay');
+    const bestDisplay = document.getElementById('bestDisplay');
     const levelSubtitle = document.getElementById('levelSubtitle');
     const overlayTitle = document.getElementById('overlayTitle');
     const overlayDesc = document.getElementById('overlayDesc');
     const winTitle = document.getElementById('winTitle');
-    const winTimeText = document.getElementById('winTimeText');
+    const winStatsText = document.getElementById('winStatsText');
     const sensorStatus = document.getElementById('sensorStatus');
     const statusToast = document.getElementById('statusToast');
-    const levelDots = document.getElementById('levelDots');
+    const levelPills = document.getElementById('levelPills');
     const bubbleDot = document.getElementById('bubbleDot');
 
     const WORLD_SIZE = 1000;
+    const STORAGE_KEY = 'labirinto_esfera_records_v1';
 
+    // --- MOTOR DE VIBRAÇÃO TÁTIL (HAPTIC FEEDBACK) ---
+    const hapticFeedback = (() => {
+      let enabled = true;
+      const supported = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+
+      function pulse(pattern) {
+        if (!enabled || !supported) return;
+        try {
+          navigator.vibrate(0);
+          navigator.vibrate(pattern);
+        } catch (_) {}
+      }
+
+      function blackHole() {
+        // Pulso mais longo e pesado para simular sucção/queda
+        pulse([60, 25, 95]);
+      }
+
+      function laser() {
+        // Pulsos rápidos e secos para simular descarga/impacto no laser
+        pulse([25, 20, 25, 20, 40]);
+      }
+
+      function win() {
+        pulse([35, 35, 65]);
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        if (!enabled && supported) {
+          try { navigator.vibrate(0); } catch (_) {}
+        }
+        return enabled;
+      }
+
+      function isEnabled() {
+        return enabled;
+      }
+
+      function isSupported() {
+        return supported;
+      }
+
+      return { blackHole, laser, win, toggle, isEnabled, isSupported };
+    })();
+
+    // --- MOTOR DE ÁUDIO WEB AUDIO API (SEM ARQUIVOS EXTERNOS) ---
+    const audioCtx = (() => {
+      let ac = null;
+      let enabled = true;
+
+      function ensureContext() {
+        if (!enabled) return null;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!ac) ac = new AudioContextClass();
+        if (ac.state === 'suspended') {
+          ac.resume().catch(() => {});
+        }
+        return ac;
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        if (enabled) ensureContext();
+        return enabled;
+      }
+
+      function isEnabled() {
+        return enabled;
+      }
+
+      function playBlackHoleFall() {
+        const ctxAudio = ensureContext();
+        if (!ctxAudio) return;
+
+        const now = ctxAudio.currentTime;
+
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.44);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+
+        osc.connect(gain);
+        gain.connect(ctxAudio.destination);
+        osc.start(now);
+        osc.stop(now + 0.47);
+
+        const sub = ctxAudio.createOscillator();
+        const subGain = ctxAudio.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(125, now);
+        sub.frequency.exponentialRampToValueAtTime(32, now + 0.42);
+        subGain.gain.setValueAtTime(0.24, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+
+        sub.connect(subGain);
+        subGain.connect(ctxAudio.destination);
+        sub.start(now);
+        sub.stop(now + 0.45);
+      }
+
+      function playLaserHit() {
+        const ctxAudio = ensureContext();
+        if (!ctxAudio) return;
+
+        const now = ctxAudio.currentTime;
+
+        const osc1 = ctxAudio.createOscillator();
+        const osc2 = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+
+        osc1.type = 'square';
+        osc2.type = 'sawtooth';
+
+        osc1.frequency.setValueAtTime(880, now);
+        osc1.frequency.exponentialRampToValueAtTime(140, now + 0.24);
+
+        osc2.frequency.setValueAtTime(620, now);
+        osc2.frequency.exponentialRampToValueAtTime(95, now + 0.26);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.2, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctxAudio.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.29);
+        osc2.stop(now + 0.29);
+      }
+
+      function playWin() {
+        const ctxAudio = ensureContext();
+        if (!ctxAudio) return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const now = ctxAudio.currentTime;
+
+        notes.forEach((freq, idx) => {
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          const start = now + idx * 0.08;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.14, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+          osc.connect(gain);
+          gain.connect(ctxAudio.destination);
+          osc.start(start);
+          osc.stop(start + 0.23);
+        });
+      }
+
+      return { ensureContext, toggle, isEnabled, playBlackHoleFall, playLaserHit, playWin };
+    })();
+
+    // --- 10 FASES COM COMPLEXIDADE CRESCENTE ---
     const LEVELS = [
       {
         name: 'Primeiros Passos',
-        description: 'Segure o celular na posição confortável e toque em Iniciar. Incline suavemente até a SAÍDA verde.',
+        description: 'Desça e suba pelos corredores evitando os buracos negros.',
         ballRadius: 24,
         start: { x: 95, y: 905 },
-        exit: { x: 895, y: 105, r: 44 },
+        exit: { x: 895, y: 105, r: 42 },
         walls: [
-          [0, 0, 1000, 26],
-          [0, 974, 1000, 26],
-          [0, 0, 26, 1000],
-          [974, 0, 26, 1000],
-          [26, 760, 690, 32],
-          [284, 530, 690, 32],
-          [26, 300, 690, 32]
+          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
+          [24, 760, 710, 28],
+          [266, 530, 710, 28],
+          [24, 300, 710, 28]
         ],
-        holes: [
-          { x: 520, y: 660, r: 30 },
-          { x: 460, y: 425, r: 30 }
+        blackHoles: [
+          { x: 520, y: 650, r: 30, pull: 310 },
+          { x: 460, y: 420, r: 30, pull: 310 }
         ],
-        hazards: []
+        lasers: []
       },
       {
-        name: 'Curvas Fechadas',
-        description: 'Partida no canto inferior direito. Controle o embalo perto dos buracos.',
-        ballRadius: 22,
-        start: { x: 905, y: 905 },
-        exit: { x: 105, y: 105, r: 42 },
-        walls: [
-          [0, 0, 1000, 26],
-          [0, 974, 1000, 26],
-          [0, 0, 26, 1000],
-          [974, 0, 26, 1000],
-          [750, 230, 32, 744],
-          [510, 26, 32, 730],
-          [270, 230, 32, 744]
-        ],
-        holes: [
-          { x: 865, y: 540, r: 31 },
-          { x: 630, y: 390, r: 31 },
-          { x: 390, y: 650, r: 31 },
-          { x: 145, y: 420, r: 31 }
-        ],
-        hazards: []
-      },
-      {
-        name: 'Pulsos de Energia',
-        description: 'Barreiras vermelhas alternam entre ligadas e desligadas. Passe quando apagarem.',
-        ballRadius: 21,
+        name: 'Corredor de Lasers',
+        description: 'Blocos de laser em vermelho brilhante alternam ciclos. Passe na janela apagada!',
+        ballRadius: 23,
         start: { x: 95, y: 905 },
-        exit: { x: 900, y: 900, r: 42 },
+        exit: { x: 900, y: 105, r: 42 },
         walls: [
-          [0, 0, 1000, 26],
-          [0, 974, 1000, 26],
-          [0, 0, 26, 1000],
-          [974, 0, 26, 1000],
-          [210, 220, 32, 754],
-          [210, 220, 580, 32],
-          [758, 220, 32, 754],
-          [484, 430, 32, 544]
+          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
+          [240, 220, 28, 756],
+          [500, 24, 28, 740],
+          [750, 220, 28, 756]
         ],
-        holes: [
-          { x: 118, y: 460, r: 28 },
-          { x: 615, y: 340, r: 29 },
-          { x: 880, y: 520, r: 28 }
+        blackHoles: [
+          { x: 130, y: 510, r: 29, pull: 330 },
+          { x: 630, y: 690, r: 29, pull: 330 }
         ],
-        hazards: [
-          { x: 58, y: 650, w: 120, h: 22, offset: 0 },
-          { x: 345, y: 26, w: 22, h: 165, offset: 1.5 },
-          { x: 822, y: 690, w: 120, h: 22, offset: 0.7 }
+        lasers: [
+          { x: 268, y: 560, w: 232, h: 22, period: 2.8, duty: 0.52, offset: 0 },
+          { x: 528, y: 380, w: 222, h: 22, period: 2.6, duty: 0.52, offset: 1.1 },
+          { x: 778, y: 520, w: 198, h: 22, period: 2.9, duty: 0.5, offset: 0.5 }
         ]
       },
       {
-        name: 'Núcleo do Labirinto',
-        description: 'Fase final até o centro do labirinto.',
-        ballRadius: 20,
+        name: 'Gravidade e Fendas',
+        description: 'Fendas estreitas entre paredes e buracos negros com maior atração.',
+        ballRadius: 21,
         start: { x: 905, y: 905 },
-        exit: { x: 500, y: 500, r: 42 },
+        exit: { x: 100, y: 100, r: 40 },
         walls: [
-          [0, 0, 1000, 26],
-          [0, 974, 1000, 26],
-          [0, 0, 26, 1000],
-          [974, 0, 26, 1000],
-          [190, 790, 784, 30],
-          [190, 190, 30, 630],
-          [190, 190, 620, 30],
-          [780, 190, 30, 450],
-          [370, 610, 440, 30],
-          [370, 370, 30, 270],
-          [370, 370, 260, 30]
+          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
+          [760, 240, 28, 736],
+          [520, 24, 28, 720],
+          [280, 240, 28, 736],
+          [24, 480, 175, 28]
         ],
-        holes: [
-          { x: 540, y: 895, r: 27 },
-          { x: 108, y: 510, r: 28 },
-          { x: 495, y: 108, r: 28 },
-          { x: 890, y: 420, r: 27 },
-          { x: 695, y: 500, r: 26 }
+        blackHoles: [
+          { x: 870, y: 580, r: 30, pull: 380 },
+          { x: 640, y: 350, r: 30, pull: 380 },
+          { x: 400, y: 670, r: 30, pull: 380 },
+          { x: 145, y: 260, r: 29, pull: 360 }
         ],
-        hazards: [
-          { x: 255, y: 830, w: 20, h: 130, offset: 0.3 },
-          { x: 620, y: 230, w: 20, h: 125, offset: 1.8 }
+        lasers: [
+          { x: 24, y: 690, w: 256, h: 20, period: 2.5, duty: 0.5, offset: 0.3 }
+        ]
+      },
+      {
+        name: 'Espiral de Pulso',
+        description: 'Avance em espiral até o centro evitando lasers sincronizados e buracos negros.',
+        ballRadius: 21,
+        start: { x: 95, y: 905 },
+        exit: { x: 500, y: 500, r: 38 },
+        walls: [
+          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
+          [180, 800, 796, 26],
+          [180, 180, 26, 646],
+          [180, 180, 630, 26],
+          [784, 180, 26, 480],
+          [360, 634, 450, 26],
+          [360, 360, 26, 300],
+          [360, 360, 265, 26]
+        ],
+        blackHoles: [
+          { x: 560, y: 890, r: 27, pull: 370 },
+          { x: 95, y: 490, r: 28, pull: 370 },
+          { x: 500, y: 95, r: 28, pull: 370 },
+          { x: 890, y: 420, r: 27, pull: 370 }
+        ],
+        lasers: [
+          { x: 270, y: 826, w: 22, h: 150, period: 2.4, duty: 0.52, offset: 0 },
+          { x: 590, y: 206, w: 22, h: 150, period: 2.4, duty: 0.52, offset: 1.2 },
+          { x: 625, y: 386, w: 22, h: 248, period: 2.7, duty: 0.48, offset: 0.6 }
+        ]
+      },
+      {
+        name: 'Labirinto de Grade',
+        description: 'Vários compartimentos com passagens estreitas e blocos de laser verticais.',
+        ballRadius: 20,
+        start: { x: 90, y: 910 },
+        exit: { x: 910, y: 90, r: 40 },
+        walls: [
+          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
+          [250, 24, 26, 360],
+          [250, 520, 26, 456],
+          [500, 240, 26, 520],
+          [750, 24, 26, 460],
+          [750, 620, 26, 356],
+          [276, 380, 224, 26],
+          [526, 580, 224, 26]
+        ],
+        blackHoles: [
+          { x: 135, y: 650, r: 27, pull: 390 },
+          { x: 380, y: 220, r: 27, pull: 390 },
+          { x: 630, y: 830, r: 27, pull: 390 },
+          { x: 865, y: 340, r: 27, pull: 390 }
+        ],
+        lasers: [
+          { x: 250, y: 384, w: 26, h: 136, period: 2.2, duty: 0.52, offset: 0.2 },
+          { x: 500, y: 760, w: 26, h: 216, period: 2.5, duty: 0.5, offset: 1.1 },
+          { x: 750, y: 484, w: 26, h: 136, period: 2.2, duty: 0.52, offset: 0.7 }
+        ]
+      },
+      {
+        name: 'Campo Minado Gravitacional',
+        description: 'Cuidado com os campos de atração dos buracos negros em espaços abertos.',
+        ballRadius: 20,
+        start: { x: 95, y: 95 },
+        exit: { x: 905, y: 905, r: 40 },
+        walls: [
+          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
+          [220, 220, 220, 26],
+          [560, 220, 220, 26],
+          [220, 754, 220, 26],
+          [560, 754, 220, 26],
+          [220, 380, 26, 240],
+          [754, 380, 26, 240]
+        ],
+        blackHoles: [
+          { x: 350, y: 350, r: 28, pull: 430 },
+          { x: 650, y: 350, r: 28, pull: 430 },
+          { x: 500, y: 500, r: 31, pull: 460 },
+          { x: 350, y: 650, r: 28, pull: 430 },
+          { x: 650, y: 650, r: 28, pull: 430 }
+        ],
+        lasers: [
+          { x: 440, y: 220, w: 120, h: 24, period: 2.3, duty: 0.5, offset: 0 },
+          { x: 440, y: 756, w: 120, h: 24, period: 2.3, duty: 0.5, offset: 1.15 }
+        ]
+      },
+      {
+        name: 'Cruzamento de Feixes',
+        description: 'Sequências alternadas de lasers exigem timing preciso entre os corredores.',
+        ballRadius: 19,
+        start: { x: 95, y: 905 },
+        exit: { x: 905, y: 95, r: 38 },
+        walls: [
+          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
+          [200, 180, 24, 640],
+          [400, 24, 24, 620],
+          [600, 356, 24, 620],
+          [800, 180, 24, 640],
+          [224, 488, 176, 24],
+          [624, 488, 176, 24]
+        ],
+        blackHoles: [
+          { x: 110, y: 420, r: 26, pull: 410 },
+          { x: 310, y: 780, r: 26, pull: 410 },
+          { x: 510, y: 220, r: 26, pull: 410 },
+          { x: 710, y: 780, r: 26, pull: 410 },
+          { x: 890, y: 580, r: 26, pull: 410 }
+        ],
+        lasers: [
+          { x: 224, y: 270, w: 176, h: 20, period: 2.0, duty: 0.52, offset: 0 },
+          { x: 224, y: 690, w: 176, h: 20, period: 2.0, duty: 0.52, offset: 0.9 },
+          { x: 624, y: 270, w: 176, h: 20, period: 2.0, duty: 0.52, offset: 0.45 },
+          { x: 624, y: 690, w: 176, h: 20, period: 2.0, duty: 0.52, offset: 1.35 }
+        ]
+      },
+      {
+        name: 'Santuário dos Vórtices',
+        description: 'Vórtices ao redor do núcleo central exigem curvas controladas e sem afobação.',
+        ballRadius: 19,
+        start: { x: 500, y: 915 },
+        exit: { x: 500, y: 500, r: 36 },
+        walls: [
+          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
+          [220, 740, 560, 24],
+          [220, 236, 24, 528],
+          [756, 236, 24, 528],
+          [220, 236, 210, 24],
+          [570, 236, 210, 24],
+          [360, 380, 280, 24],
+          [360, 380, 24, 260],
+          [616, 380, 24, 260],
+          [360, 616, 100, 24],
+          [540, 616, 100, 24]
+        ],
+        blackHoles: [
+          { x: 120, y: 840, r: 27, pull: 440 },
+          { x: 880, y: 840, r: 27, pull: 440 },
+          { x: 120, y: 150, r: 27, pull: 440 },
+          { x: 880, y: 150, r: 27, pull: 440 },
+          { x: 500, y: 310, r: 26, pull: 420 }
+        ],
+        lasers: [
+          { x: 430, y: 236, w: 140, h: 22, period: 2.1, duty: 0.54, offset: 0.2 },
+          { x: 460, y: 616, w: 80, h: 22, period: 1.9, duty: 0.52, offset: 0.8 },
+          { x: 244, y: 500, w: 116, h: 20, period: 2.2, duty: 0.5, offset: 1.4 },
+          { x: 640, y: 500, w: 116, h: 20, period: 2.2, duty: 0.5, offset: 0.4 }
+        ]
+      },
+      {
+        name: 'Labirinto de Alta Tensão',
+        description: 'Corredores curtos, buracos negros próximos às quinas e lasers em ritmo rápido.',
+        ballRadius: 18,
+        start: { x: 90, y: 90 },
+        exit: { x: 910, y: 910, r: 36 },
+        walls: [
+          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
+          [190, 24, 24, 340],
+          [190, 500, 24, 476],
+          [380, 180, 24, 620],
+          [570, 24, 24, 580],
+          [570, 740, 24, 236],
+          [760, 200, 24, 600],
+          [214, 340, 166, 24],
+          [594, 580, 166, 24]
+        ],
+        blackHoles: [
+          { x: 105, y: 720, r: 26, pull: 450 },
+          { x: 295, y: 260, r: 26, pull: 450 },
+          { x: 475, y: 860, r: 26, pull: 450 },
+          { x: 665, y: 150, r: 26, pull: 450 },
+          { x: 870, y: 420, r: 26, pull: 450 }
+        ],
+        lasers: [
+          { x: 190, y: 364, w: 24, h: 136, period: 1.85, duty: 0.52, offset: 0 },
+          { x: 404, y: 440, w: 166, h: 20, period: 1.9, duty: 0.52, offset: 0.6 },
+          { x: 570, y: 604, w: 24, h: 136, period: 1.85, duty: 0.52, offset: 1.2 },
+          { x: 784, y: 700, w: 192, h: 20, period: 2.0, duty: 0.5, offset: 0.3 }
+        ]
+      },
+      {
+        name: 'Prova Final do Horizonte',
+        description: 'A fase mais exigente: múltiplos buracos negros e barreiras de laser até o centro.',
+        ballRadius: 18,
+        start: { x: 90, y: 910 },
+        exit: { x: 500, y: 500, r: 35 },
+        walls: [
+          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
+          [160, 820, 816, 24],
+          [160, 156, 24, 688],
+          [160, 156, 684, 24],
+          [820, 156, 24, 540],
+          [310, 670, 534, 24],
+          [310, 306, 24, 388],
+          [310, 306, 380, 24],
+          [666, 306, 24, 250],
+          [420, 540, 270, 22],
+          [420, 410, 22, 152],
+          [420, 410, 145, 22]
+        ],
+        blackHoles: [
+          { x: 490, y: 900, r: 25, pull: 460 },
+          { x: 85, y: 490, r: 26, pull: 460 },
+          { x: 500, y: 85, r: 26, pull: 460 },
+          { x: 905, y: 430, r: 25, pull: 460 },
+          { x: 240, y: 510, r: 24, pull: 440 },
+          { x: 750, y: 500, r: 24, pull: 440 }
+        ],
+        lasers: [
+          { x: 230, y: 844, w: 22, h: 132, period: 1.8, duty: 0.52, offset: 0.1 },
+          { x: 560, y: 180, w: 22, h: 126, period: 1.8, duty: 0.52, offset: 0.9 },
+          { x: 565, y: 410, w: 101, h: 22, period: 1.75, duty: 0.5, offset: 0.5 },
+          { x: 334, y: 475, w: 86, h: 20, period: 1.9, duty: 0.5, offset: 1.2 }
         ]
       }
     ];
+
+    function loadRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveRecord(levelIndex, timeSec) {
+      const records = loadRecords();
+      const prev = records[levelIndex];
+      let isNewBest = false;
+      if (typeof prev !== 'number' || timeSec < prev) {
+        records[levelIndex] = Number(timeSec.toFixed(1));
+        isNewBest = true;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (_) {}
+      }
+      return { best: records[levelIndex], isNewBest };
+    }
 
     let currentLevelIndex = 0;
     let gameState = 'idle';
     let startTime = 0;
     let elapsedTime = 0;
+    let fallsCount = 0;
     let lastFrameTime = 0;
     let toastTimer = null;
 
@@ -551,15 +954,14 @@
       sinkTarget: null
     };
 
-    // Estado completo do controle por inclinação com suavização
     const tilt = {
-      rawX: 0,           // Eixo horizontal bruto já ajustado à orientação da tela
-      rawY: 0,           // Eixo vertical bruto já ajustado à orientação da tela
-      zeroX: 0,          // Ponto neutro horizontal
-      zeroY: 0,          // Ponto neutro vertical
-      smoothX: 0,        // Valor filtrado (sem tremores)
-      smoothY: 0,        // Valor filtrado (sem tremores)
-      invertY: 1,        // 1 ou -1
+      rawX: 0,
+      rawY: 0,
+      zeroX: 0,
+      zeroY: 0,
+      smoothX: 0,
+      smoothY: 0,
+      invertY: 1,
       hasSensorData: false,
       needsRecalibrate: true,
       listenerAttached: false
@@ -579,15 +981,29 @@
       toastTimer = setTimeout(() => statusToast.classList.remove('show'), 1800);
     }
 
-    function renderDots() {
-      levelDots.innerHTML = '';
-      LEVELS.forEach((_, idx) => {
+    function updateHudStats() {
+      fallsDisplay.textContent = String(fallsCount);
+      const records = loadRecords();
+      const rec = records[currentLevelIndex];
+      bestDisplay.textContent = typeof rec === 'number' ? `${rec.toFixed(1)}s` : '--.-s';
+    }
+
+    function renderLevelPills() {
+      const records = loadRecords();
+      levelPills.innerHTML = '';
+      LEVELS.forEach((lvl, idx) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'dot-btn' + (idx === currentLevelIndex ? ' active' : '');
-        b.title = 'Fase ' + (idx + 1);
-        b.addEventListener('click', () => loadLevel(idx, true));
-        levelDots.appendChild(b);
+        const isCurrent = idx === currentLevelIndex;
+        const isCleared = typeof records[idx] === 'number';
+        b.className = 'lvl-btn' + (isCurrent ? ' active' : '') + (!isCurrent && isCleared ? ' cleared' : '');
+        b.textContent = String(idx + 1);
+        b.title = `Fase ${idx + 1}: ${lvl.name}`;
+        b.addEventListener('click', () => {
+          audioCtx.ensureContext();
+          loadLevel(idx, true);
+        });
+        levelPills.appendChild(b);
       });
     }
 
@@ -604,13 +1020,15 @@
       ball.sinkTarget = null;
 
       elapsedTime = 0;
+      fallsCount = 0;
       timerDisplay.textContent = '00.0s';
       levelSubtitle.textContent = `Fase ${currentLevelIndex + 1} de ${LEVELS.length} · ${lvl.name}`;
       overlayTitle.textContent = `Fase ${currentLevelIndex + 1}: ${lvl.name}`;
       overlayDesc.textContent = lvl.description;
 
+      updateHudStats();
+      renderLevelPills();
       winOverlay.classList.add('hidden');
-      renderDots();
 
       if (showStart) {
         gameState = 'idle';
@@ -621,26 +1039,19 @@
       }
     }
 
-    // Mapeia beta/gamma levando em conta se a tela está em retrato ou paisagem
     function mapOrientationAxes(beta, gamma) {
       const screenAngle = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
         ? window.screen.orientation.angle
         : (typeof window.orientation === 'number' ? window.orientation : 0);
 
-      if (screenAngle === 90) {
-        return { x: beta, y: -gamma };
-      } else if (screenAngle === -90 || screenAngle === 270) {
-        return { x: -beta, y: gamma };
-      } else if (screenAngle === 180) {
-        return { x: -gamma, y: -beta };
-      }
-      // Retrato padrão (0°)
+      if (screenAngle === 90) return { x: beta, y: -gamma };
+      if (screenAngle === -90 || screenAngle === 270) return { x: -beta, y: gamma };
+      if (screenAngle === 180) return { x: -gamma, y: -beta };
       return { x: gamma, y: beta };
     }
 
     function onOrientation(e) {
       if (e.beta === null || e.gamma === null) return;
-
       const mapped = mapOrientationAxes(e.beta, e.gamma);
       tilt.rawX = mapped.x;
       tilt.rawY = mapped.y;
@@ -667,15 +1078,14 @@
       } else {
         tilt.needsRecalibrate = true;
         if (announce) {
-          const isHttps = window.isSecureContext;
-          showToast(isHttps ? 'Incline o celular para calibrar' : 'Aviso: sensores exigem HTTPS no celular');
+          showToast(window.isSecureContext ? 'Incline o celular para calibrar' : 'Use HTTPS para sensores no celular');
         }
       }
     }
 
     async function requestSensorIfNeeded() {
       if (!window.isSecureContext) {
-        sensorStatus.textContent = 'Aviso: abra via HTTPS para usar sensor do celular';
+        sensorStatus.textContent = 'Aviso: abra via HTTPS para sensor do celular';
       }
 
       if (
@@ -694,7 +1104,7 @@
           } else {
             sensorStatus.textContent = 'Permissão de movimento negada no aparelho';
           }
-        } catch (err) {
+        } catch (_) {
           sensorStatus.textContent = 'Não foi possível ativar o sensor';
         }
       } else if ('DeviceOrientationEvent' in window) {
@@ -709,12 +1119,10 @@
     }
 
     async function beginPlay() {
+      audioCtx.ensureContext();
       await requestSensorIfNeeded();
-      // Recalibra no instante em que o jogador toca em Iniciar
       tilt.needsRecalibrate = true;
-      if (tilt.hasSensorData) {
-        calibrateCenter(false);
-      }
+      if (tilt.hasSensorData) calibrateCenter(false);
 
       const lvl = LEVELS[currentLevelIndex];
       ball.x = lvl.start.x;
@@ -736,9 +1144,8 @@
     }
 
     function updateBubbleUI(normX, normY) {
-      // Desloca a bolha visual em até 9px dentro do anel
-      const px = Math.max(-9, Math.min(9, normX * 9));
-      const py = Math.max(-9, Math.min(9, normY * 9));
+      const px = Math.max(-8.5, Math.min(8.5, normX * 8.5));
+      const py = Math.max(-8.5, Math.min(8.5, normY * 8.5));
       bubbleDot.style.transform = `translate(calc(-50% + ${px}px), calc(-50% + ${py}px))`;
     }
 
@@ -751,33 +1158,28 @@
         const targetX = tilt.rawX - tilt.zeroX;
         const targetY = (tilt.rawY - tilt.zeroY) * tilt.invertY;
 
-        // Filtro exponencial (EMA) para suavizar ruído do sensor
         const smoothFactor = 1 - Math.exp(-18 * dt);
         tilt.smoothX += (targetX - tilt.smoothX) * smoothFactor;
         tilt.smoothY += (targetY - tilt.smoothY) * smoothFactor;
 
-        // Zona morta de 2.2 graus para manter a esfera parada quando nivelada
         const deadZone = 2.2;
         const effectiveX = Math.abs(tilt.smoothX) < deadZone ? 0 : tilt.smoothX - Math.sign(tilt.smoothX) * deadZone;
         const effectiveY = Math.abs(tilt.smoothY) < deadZone ? 0 : tilt.smoothY - Math.sign(tilt.smoothY) * deadZone;
 
-        // Ângulo máximo útil de 28 graus (mais confortável no pulso)
         const maxAngle = 28;
         const normX = Math.max(-1, Math.min(1, effectiveX / maxAngle));
         const normY = Math.max(-1, Math.min(1, effectiveY / maxAngle));
 
-        // Curva levemente progressiva (precisão perto do centro, agilidade nas bordas)
         const curvedX = Math.sign(normX) * Math.pow(Math.abs(normX), 1.2);
         const curvedY = Math.sign(normY) * Math.pow(Math.abs(normY), 1.2);
 
-        ax += curvedX * 1450 * sens;
-        ay += curvedY * 1450 * sens;
+        ax += curvedX * 1500 * sens;
+        ay += curvedY * 1500 * sens;
 
         updateBubbleUI(normX, normY);
       }
 
-      // Fallback de teclado (setas / WASD)
-      const keyForce = 1350 * sens;
+      const keyForce = 1400 * sens;
       if (pressed.left) ax -= keyForce;
       if (pressed.right) ax += keyForce;
       if (pressed.up) ay -= keyForce;
@@ -804,21 +1206,33 @@
 
         const dot = circle.vx * nx + circle.vy * ny;
         if (dot < 0) {
-          circle.vx -= 1.25 * dot * nx;
-          circle.vy -= 1.25 * dot * ny;
+          circle.vx -= 1.22 * dot * nx;
+          circle.vy -= 1.22 * dot * ny;
         }
       }
     }
 
-    function isHazardOn(h, t) {
-      return ((t + h.offset) % 2.8) < 1.45;
+    function isLaserOn(lz, t) {
+      const phase = ((t + lz.offset) % lz.period + lz.period) % lz.period;
+      return phase < lz.period * lz.duty;
     }
 
-    function failAttempt(msg, hole = null) {
+    function handleFail(type, msg, blackHole = null) {
       if (gameState !== 'playing') return;
       gameState = 'falling';
-      ball.sinkTarget = hole ? { x: hole.x, y: hole.y } : { x: ball.x, y: ball.y };
-      if (navigator.vibrate) navigator.vibrate([40, 30, 50]);
+      fallsCount += 1;
+      fallsDisplay.textContent = String(fallsCount);
+
+      ball.sinkTarget = blackHole ? { x: blackHole.x, y: blackHole.y } : { x: ball.x, y: ball.y };
+
+      if (type === 'blackhole') {
+        audioCtx.playBlackHoleFall();
+        hapticFeedback.blackHole();
+      } else {
+        audioCtx.playLaserHit();
+        hapticFeedback.laser();
+      }
+
       showToast(msg);
 
       setTimeout(() => {
@@ -836,13 +1250,22 @@
     function winLevel() {
       if (gameState !== 'playing') return;
       gameState = 'won';
-      if (navigator.vibrate) navigator.vibrate([40, 40, 80]);
+      audioCtx.playWin();
+      hapticFeedback.win();
+
+      const { best, isNewBest } = saveRecord(currentLevelIndex, elapsedTime);
+      updateHudStats();
+      renderLevelPills();
+
       winTitle.textContent = currentLevelIndex === LEVELS.length - 1
-        ? 'Parabéns! Todas as fases concluídas!'
+        ? 'Parabéns! Todas as 10 fases concluídas!'
         : `Fase ${currentLevelIndex + 1} Concluída!`;
-      winTimeText.textContent = `Tempo final: ${elapsedTime.toFixed(1)}s`;
+
+      const bestTag = isNewBest ? ' · NOVO RECORDE!' : ` · Recorde: ${best.toFixed(1)}s`;
+      winStatsText.textContent = `Tempo: ${elapsedTime.toFixed(1)}s · Quedas: ${fallsCount}${bestTag}`;
+
       nextLevelBtn.textContent = currentLevelIndex === LEVELS.length - 1
-        ? 'Reiniciar do início ↻'
+        ? 'Voltar à Fase 1 ↻'
         : 'Próxima Fase →';
       winOverlay.classList.remove('hidden');
     }
@@ -851,7 +1274,7 @@
       if (gameState === 'falling' && ball.sinkTarget) {
         ball.x += (ball.sinkTarget.x - ball.x) * 12 * dt;
         ball.y += (ball.sinkTarget.y - ball.y) * 12 * dt;
-        ball.scale = Math.max(0.05, ball.scale - 2.2 * dt);
+        ball.scale = Math.max(0.05, ball.scale - 2.3 * dt);
         return;
       }
 
@@ -867,7 +1290,7 @@
       ball.vx = (ball.vx + ax * dt) * damping;
       ball.vy = (ball.vy + ay * dt) * damping;
 
-      const maxSpeed = 680;
+      const maxSpeed = 720;
       const spd = Math.hypot(ball.vx, ball.vy);
       if (spd > maxSpeed) {
         ball.vx = (ball.vx / spd) * maxSpeed;
@@ -884,27 +1307,29 @@
         }
       }
 
-      for (const h of lvl.holes) {
-        const dx = h.x - ball.x;
-        const dy = h.y - ball.y;
+      for (const bh of lvl.blackHoles) {
+        const dx = bh.x - ball.x;
+        const dy = bh.y - ball.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < h.r + ball.r * 0.7 && dist > 1) {
-          const pull = 320 * (1 - dist / (h.r + ball.r));
-          ball.vx += (dx / dist) * pull * dt;
-          ball.vy += (dy / dist) * pull * dt;
+        const pullRadius = bh.r * 3.1;
+        if (dist < pullRadius && dist > 1) {
+          const factor = 1 - dist / pullRadius;
+          const pullForce = (bh.pull || 360) * factor * factor;
+          ball.vx += (dx / dist) * pullForce * dt;
+          ball.vy += (dy / dist) * pullForce * dt;
         }
-        if (dist < h.r * 0.72) {
-          failAttempt('Caiu no buraco!', h);
+        if (dist < bh.r * 0.72) {
+          handleFail('blackhole', 'Caiu no buraco negro!', bh);
           return;
         }
       }
 
-      for (const hz of lvl.hazards) {
-        if (!isHazardOn(hz, nowSec)) continue;
-        const cx = Math.max(hz.x, Math.min(ball.x, hz.x + hz.w));
-        const cy = Math.max(hz.y, Math.min(ball.y, hz.y + hz.h));
+      for (const lz of lvl.lasers) {
+        if (!isLaserOn(lz, nowSec)) continue;
+        const cx = Math.max(lz.x, Math.min(ball.x, lz.x + lz.w));
+        const cy = Math.max(lz.y, Math.min(ball.y, lz.y + lz.h));
         if (Math.hypot(ball.x - cx, ball.y - cy) < ball.r * 0.85) {
-          failAttempt('Tocou na armadilha!');
+          handleFail('laser', 'Atingido pelo bloco de laser!');
           return;
         }
       }
@@ -916,7 +1341,7 @@
 
     function syncCanvasSize() {
       const rect = canvas.getBoundingClientRect();
-      const target = Math.max(280, Math.round(Math.min(rect.width, rect.height) || 500));
+      const target = Math.max(270, Math.round(Math.min(rect.width, rect.height) || 520));
       if (canvas.width !== target || canvas.height !== target) {
         canvas.width = target;
         canvas.height = target;
@@ -934,16 +1359,14 @@
 
       const lvl = LEVELS[currentLevelIndex];
 
-      // Ponto inicial
       ctx.beginPath();
-      ctx.arc(lvl.start.x, lvl.start.y, 32, 0, Math.PI * 2);
+      ctx.arc(lvl.start.x, lvl.start.y, 30, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
       ctx.stroke();
 
-      // Saída
       const pulse = 1 + Math.sin(nowSec * 4) * 0.06;
       ctx.beginPath();
       ctx.arc(lvl.exit.x, lvl.exit.y, lvl.exit.r * pulse, 0, Math.PI * 2);
@@ -954,36 +1377,49 @@
       ctx.stroke();
 
       ctx.fillStyle = '#ecfdf5';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('SAÍDA', lvl.exit.x, lvl.exit.y);
 
-      // Buracos
-      for (const h of lvl.holes) {
+      for (const bh of lvl.blackHoles) {
+        const grad = ctx.createRadialGradient(bh.x, bh.y, bh.r * 0.4, bh.x, bh.y, bh.r * 2.6);
+        grad.addColorStop(0, 'rgba(139, 92, 246, 0.22)');
+        grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
         ctx.beginPath();
-        ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+        ctx.arc(bh.x, bh.y, bh.r * 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(bh.x, bh.y, bh.r, 0, Math.PI * 2);
         ctx.fillStyle = '#020617';
         ctx.fill();
         ctx.lineWidth = 2.5;
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.55)';
         ctx.stroke();
       }
 
-      // Armadilhas
-      for (const hz of lvl.hazards) {
-        const active = isHazardOn(hz, nowSec);
-        ctx.fillStyle = active ? '#f43f5e' : 'rgba(244, 63, 94, 0.18)';
-        ctx.fillRect(hz.x, hz.y, hz.w, hz.h);
+      for (const lz of lvl.lasers) {
+        const active = isLaserOn(lz, nowSec);
+        ctx.fillStyle = active ? '#f43f5e' : 'rgba(244, 63, 94, 0.14)';
+        ctx.fillRect(lz.x, lz.y, lz.w, lz.h);
+
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = active ? '#fda4af' : 'rgba(244, 63, 94, 0.45)';
+        ctx.strokeRect(lz.x, lz.y, lz.w, lz.h);
+
+        if (active) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          ctx.fillRect(lz.x + 2, lz.y + 2, Math.max(0, lz.w - 4), Math.max(0, lz.h - 4));
+        }
       }
 
-      // Paredes
       ctx.fillStyle = '#334155';
       for (const w of lvl.walls) {
         ctx.fillRect(w[0], w[1], w[2], w[3]);
       }
 
-      // Esfera
       if (ball.visible) {
         const r = ball.r * ball.scale;
         ctx.beginPath();
@@ -1036,13 +1472,40 @@
     });
 
     startBtn.addEventListener('click', beginPlay);
-    calibrateBtn.addEventListener('click', () => calibrateCenter(true));
-    resetLevelBtn.addEventListener('click', () => loadLevel(currentLevelIndex, false));
-    replayLevelBtn.addEventListener('click', () => loadLevel(currentLevelIndex, false));
-    nextLevelBtn.addEventListener('click', () => loadLevel(currentLevelIndex + 1, true));
+    calibrateBtn.addEventListener('click', () => {
+      audioCtx.ensureContext();
+      calibrateCenter(true);
+    });
+    resetLevelBtn.addEventListener('click', () => {
+      audioCtx.ensureContext();
+      loadLevel(currentLevelIndex, false);
+    });
+    replayLevelBtn.addEventListener('click', () => {
+      audioCtx.ensureContext();
+      loadLevel(currentLevelIndex, false);
+    });
+    nextLevelBtn.addEventListener('click', () => {
+      audioCtx.ensureContext();
+      loadLevel(currentLevelIndex + 1, currentLevelIndex === LEVELS.length - 1);
+    });
     invertYBtn.addEventListener('click', () => {
       tilt.invertY *= -1;
       showToast(tilt.invertY === -1 ? 'Eixo vertical invertido' : 'Eixo vertical normal');
+    });
+    soundBtn.addEventListener('click', () => {
+      const on = audioCtx.toggle();
+      soundBtn.textContent = on ? 'Som: ON' : 'Som: OFF';
+      soundBtn.classList.toggle('active-toggle', on);
+      showToast(on ? 'Sons ativados' : 'Sons desativados');
+    });
+    vibrateBtn.addEventListener('click', () => {
+      const on = hapticFeedback.toggle();
+      vibrateBtn.textContent = on ? 'Vibra: ON' : 'Vibra: OFF';
+      vibrateBtn.classList.toggle('active-toggle', on);
+      if (on && hapticFeedback.isSupported()) {
+        navigator.vibrate(35);
+      }
+      showToast(on ? 'Vibração ativada' : 'Vibração desativada');
     });
 
     window.addEventListener('orientationchange', () => {
