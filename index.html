@@ -417,9 +417,9 @@
 
       <div id="startOverlay" class="overlay">
         <h2 id="overlayTitle">Fase 1: O Despertar</h2>
-        <p id="overlayDesc">Percorra o labirinto até o ponto final do caminho antes que o Guardião te alcance!</p>
+        <p id="overlayDesc">Encontre o caminho pelo labirinto até a saída no canto superior direito antes que o Guardião te alcance!</p>
         <div class="tip-box">
-          A saída é posicionada no <strong>fim real do percurso</strong> a partir da largada, longe de armadilhas. O Guardião surge em <strong>8s</strong> nas primeiras fases e até <strong>18s</strong> nas finais.
+          Cada fase gera um <strong>labirinto real em grade</strong> com rota garantida até a <strong>SAÍDA no canto superior direito</strong>. O Guardião acorda em <strong>8s</strong> nas primeiras fases e até <strong>18s</strong> nas finais.
         </div>
         <button id="startBtn" type="button" class="btn-primary">Iniciar e Ativar Sensor</button>
       </div>
@@ -486,7 +486,7 @@
     const bubbleDot = document.getElementById('bubbleDot');
 
     const WORLD_SIZE = 1000;
-    const STORAGE_KEY = 'labirinto_esfera_progress_v4';
+    const STORAGE_KEY = 'labirinto_esfera_progress_v10';
 
     // --- MOTOR DE VIBRAÇÃO TÁTIL ---
     const hapticFeedback = (() => {
@@ -846,461 +846,246 @@
       };
     })();
 
-    // --- 10 FASES COM SAÍDA NO FIM REAL DO PERCURSO E TEMPO DO GUARDIÃO PROGRESSIVO ---
-    const LEVELS = [
-      {
-        name: 'O Despertar',
-        description: 'Guardião em 8s. Siga até o fim do corredor interno onde fica a saída.',
-        ballRadius: 22,
-        monsterDelay: 8,
-        monsterSpeed: 215,
-        autoExit: true,
-        exitRadius: 36,
-        start: { x: 95, y: 905 },
-        exit: { x: 700, y: 295, r: 36 },
-        walls: [
-          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
-          [24, 780, 760, 26],
-          [215, 585, 761, 26],
-          [24, 390, 760, 26],
-          [215, 195, 580, 26],
-          [795, 195, 26, 195]
-        ],
-        blackHoles: [
-          { x: 470, y: 680, r: 26, pull: 280 },
-          { x: 520, y: 490, r: 26, pull: 280 }
-        ],
-        lasers: []
-      },
-      {
-        name: 'Corredor de Feixes',
-        description: 'Guardião em 9s. Cruze as galerias até o fim do trajeto na ala leste.',
-        ballRadius: 21,
-        monsterDelay: 9,
-        monsterSpeed: 225,
-        autoExit: true,
-        exitRadius: 36,
-        start: { x: 105, y: 95 },
-        exit: { x: 865, y: 710, r: 36 },
-        walls: [
-          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
-          [245, 24, 26, 760],
-          [495, 215, 26, 761],
-          [745, 24, 26, 610],
-          [745, 785, 231, 26]
-        ],
-        blackHoles: [
-          { x: 135, y: 520, r: 26, pull: 300 },
-          { x: 620, y: 480, r: 26, pull: 300 }
-        ],
-        lasers: [
-          { x: 271, y: 610, w: 224, h: 20, period: 2.7, duty: 0.48, offset: 0 },
-          { x: 521, y: 360, w: 224, h: 20, period: 2.6, duty: 0.48, offset: 0.9 }
-        ]
-      },
-      {
-        name: 'Becos e Retornos',
-        description: 'Guardião em 10s. Evite becos falsos e alcance o fim do caminho no quadrante superior.',
-        ballRadius: 20,
-        monsterDelay: 10,
-        monsterSpeed: 235,
-        autoExit: true,
-        exitRadius: 35,
-        start: { x: 905, y: 905 },
-        exit: { x: 115, y: 115, r: 35 },
-        walls: [
-          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
-          [770, 175, 26, 801],
-          [540, 24, 26, 725],
-          [566, 390, 115, 24],
-          [310, 195, 26, 781],
-          [24, 215, 195, 26],
-          [115, 540, 195, 24]
-        ],
-        blackHoles: [
-          { x: 875, y: 560, r: 26, pull: 330 },
-          { x: 425, y: 620, r: 26, pull: 330 },
-          { x: 215, y: 740, r: 25, pull: 320 }
-        ],
-        lasers: [
-          { x: 336, y: 270, w: 204, h: 20, period: 2.5, duty: 0.48, offset: 0.2 },
-          { x: 115, y: 370, w: 195, h: 20, period: 2.5, duty: 0.48, offset: 1.0 }
-        ]
-      },
-      {
-        name: 'A Espiral Fechada',
-        description: 'Guardião em 11s. Siga a espiral até o fundo do percurso interno.',
-        ballRadius: 20,
-        monsterDelay: 11,
-        monsterSpeed: 245,
-        autoExit: true,
-        exitRadius: 34,
-        start: { x: 95, y: 905 },
-        exit: { x: 500, y: 500, r: 34 },
-        walls: [
-          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
-          [175, 805, 801, 25],
-          [175, 175, 25, 655],
-          [175, 175, 650, 25],
-          [800, 175, 25, 505],
-          [340, 655, 485, 25],
-          [340, 340, 25, 340],
-          [340, 340, 320, 25],
-          [635, 340, 25, 140],
-          [420, 420, 160, 22],
-          [420, 558, 160, 22],
-          [420, 420, 22, 160]
-        ],
-        blackHoles: [
-          { x: 560, y: 895, r: 25, pull: 340 },
-          { x: 95, y: 480, r: 25, pull: 340 },
-          { x: 500, y: 95, r: 25, pull: 340 }
-        ],
-        lasers: [
-          { x: 300, y: 830, w: 20, h: 146, period: 2.4, duty: 0.48, offset: 0 },
-          { x: 560, y: 200, w: 20, h: 140, period: 2.4, duty: 0.48, offset: 1.1 }
-        ]
-      },
-      {
-        name: 'Câmaras em Cadeia',
-        description: 'Guardião em 12s. Avance pelas câmaras até o fim do traçado na parte superior.',
-        ballRadius: 19,
-        monsterDelay: 12,
-        monsterSpeed: 255,
-        autoExit: true,
-        exitRadius: 34,
-        start: { x: 95, y: 905 },
-        exit: { x: 880, y: 115, r: 34 },
-        walls: [
-          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
-          [250, 200, 25, 776],
-          [24, 520, 130, 24],
-          [500, 24, 25, 760],
-          [275, 360, 130, 24],
-          [750, 215, 25, 761],
-          [525, 620, 130, 24],
-          [775, 215, 201, 24]
-        ],
-        blackHoles: [
-          { x: 140, y: 310, r: 25, pull: 360 },
-          { x: 385, y: 740, r: 25, pull: 360 },
-          { x: 635, y: 310, r: 25, pull: 360 },
-          { x: 880, y: 760, r: 25, pull: 360 }
-        ],
-        lasers: [
-          { x: 154, y: 520, w: 96, h: 20, period: 2.3, duty: 0.48, offset: 0 },
-          { x: 405, y: 360, w: 95, h: 20, period: 2.3, duty: 0.48, offset: 0.7 },
-          { x: 655, y: 620, w: 95, h: 20, period: 2.3, duty: 0.48, offset: 1.4 }
-        ]
-      },
-      {
-        name: 'Anel Gravitacional',
-        description: 'Guardião em 13s. Cruze as faixas horizontais até o ponto mais distante da rota.',
-        ballRadius: 19,
-        monsterDelay: 13,
-        monsterSpeed: 260,
-        autoExit: true,
-        exitRadius: 34,
-        start: { x: 95, y: 95 },
-        exit: { x: 910, y: 905, r: 34 },
-        walls: [
-          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
-          [24, 220, 760, 25],
-          [215, 420, 761, 25],
-          [24, 620, 760, 25],
-          [215, 800, 595, 25],
-          [810, 800, 25, 176]
-        ],
-        blackHoles: [
-          { x: 420, y: 120, r: 25, pull: 380 },
-          { x: 580, y: 320, r: 25, pull: 380 },
-          { x: 420, y: 520, r: 25, pull: 380 },
-          { x: 580, y: 710, r: 25, pull: 380 }
-        ],
-        lasers: [
-          { x: 784, y: 220, w: 192, h: 22, period: 2.2, duty: 0.48, offset: 0 },
-          { x: 24, y: 420, w: 191, h: 22, period: 2.2, duty: 0.48, offset: 0.7 },
-          { x: 784, y: 620, w: 192, h: 22, period: 2.2, duty: 0.48, offset: 1.4 }
-        ]
-      },
-      {
-        name: 'Fortaleza Cruzada',
-        description: 'Guardião em 14s. Dê a volta pelo perímetro até alcançar o núcleo interno.',
-        ballRadius: 18,
-        monsterDelay: 14,
-        monsterSpeed: 265,
-        autoExit: true,
-        exitRadius: 33,
-        start: { x: 500, y: 915 },
-        exit: { x: 500, y: 500, r: 33 },
-        walls: [
-          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
-          [180, 790, 640, 24],
-          [180, 186, 24, 628],
-          [796, 186, 24, 628],
-          [180, 186, 255, 24],
-          [565, 186, 255, 24],
-          [340, 350, 320, 24],
-          [340, 350, 24, 300],
-          [636, 350, 24, 215],
-          [340, 626, 320, 24]
-        ],
-        blackHoles: [
-          { x: 100, y: 750, r: 24, pull: 390 },
-          { x: 900, y: 750, r: 24, pull: 390 },
-          { x: 100, y: 240, r: 24, pull: 390 },
-          { x: 900, y: 240, r: 24, pull: 390 }
-        ],
-        lasers: [
-          { x: 435, y: 186, w: 130, h: 22, period: 2.1, duty: 0.48, offset: 0.2 },
-          { x: 204, y: 490, w: 136, h: 20, period: 2.1, duty: 0.48, offset: 0.9 },
-          { x: 660, y: 430, w: 136, h: 20, period: 2.1, duty: 0.48, offset: 1.5 }
-        ]
-      },
-      {
-        name: 'Serpente de Plasma',
-        description: 'Guardião em 15s. Vença as colunas até o fim do trajeto na faixa direita.',
-        ballRadius: 18,
-        monsterDelay: 15,
-        monsterSpeed: 270,
-        autoExit: true,
-        exitRadius: 33,
-        start: { x: 85, y: 910 },
-        exit: { x: 885, y: 905, r: 33 },
-        walls: [
-          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
-          [190, 170, 24, 806],
-          [380, 24, 24, 806],
-          [570, 170, 24, 806],
-          [760, 24, 24, 790],
-          [760, 814, 216, 24]
-        ],
-        blackHoles: [
-          { x: 105, y: 480, r: 24, pull: 400 },
-          { x: 295, y: 680, r: 24, pull: 400 },
-          { x: 485, y: 310, r: 24, pull: 400 },
-          { x: 675, y: 680, r: 24, pull: 400 }
-        ],
-        lasers: [
-          { x: 214, y: 340, w: 166, h: 20, period: 2.0, duty: 0.48, offset: 0 },
-          { x: 404, y: 540, w: 166, h: 20, period: 2.0, duty: 0.48, offset: 0.65 },
-          { x: 594, y: 340, w: 166, h: 20, period: 2.0, duty: 0.48, offset: 1.3 }
-        ]
-      },
-      {
-        name: 'Labirinto do Abismo',
-        description: 'Guardião em 16s. Percorra as camadas até o ponto mais distante da largada.',
-        ballRadius: 17,
-        monsterDelay: 16,
-        monsterSpeed: 275,
-        autoExit: true,
-        exitRadius: 32,
-        start: { x: 915, y: 915 },
-        exit: { x: 90, y: 90, r: 32 },
-        walls: [
-          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
-          [165, 825, 811, 22],
-          [165, 195, 22, 652],
-          [195, 165, 640, 22],
-          [813, 165, 22, 520],
-          [320, 663, 515, 22],
-          [320, 320, 22, 365],
-          [320, 320, 350, 22],
-          [648, 320, 22, 210],
-          [460, 508, 210, 22]
-        ],
-        blackHoles: [
-          { x: 520, y: 905, r: 23, pull: 410 },
-          { x: 92, y: 520, r: 23, pull: 410 },
-          { x: 500, y: 92, r: 23, pull: 410 },
-          { x: 905, y: 450, r: 23, pull: 410 }
-        ],
-        lasers: [
-          { x: 250, y: 847, w: 20, h: 129, period: 1.9, duty: 0.48, offset: 0 },
-          { x: 520, y: 187, w: 20, h: 133, period: 1.9, duty: 0.48, offset: 0.9 },
-          { x: 342, y: 420, w: 306, h: 20, period: 1.95, duty: 0.48, offset: 0.45 }
-        ]
-      },
-      {
-        name: 'Horizonte Final',
-        description: 'Guardião em 18s. Supere o labirinto completo até o fim real do caminho.',
-        ballRadius: 17,
-        monsterDelay: 18,
-        monsterSpeed: 285,
-        autoExit: true,
-        exitRadius: 32,
-        start: { x: 85, y: 915 },
-        exit: { x: 500, y: 485, r: 32 },
-        walls: [
-          [0, 0, 1000, 24], [0, 976, 1000, 24], [0, 0, 24, 1000], [976, 0, 24, 1000],
-          [160, 835, 816, 22],
-          [160, 155, 22, 702],
-          [160, 155, 685, 22],
-          [823, 155, 22, 545],
-          [305, 678, 540, 22],
-          [305, 300, 22, 400],
-          [305, 300, 390, 22],
-          [673, 300, 22, 260],
-          [425, 558, 270, 22],
-          [425, 415, 22, 165],
-          [425, 415, 145, 22]
-        ],
-        blackHoles: [
-          { x: 510, y: 910, r: 23, pull: 430 },
-          { x: 88, y: 500, r: 23, pull: 430 },
-          { x: 500, y: 88, r: 23, pull: 430 },
-          { x: 910, y: 440, r: 23, pull: 430 },
-          { x: 232, y: 510, r: 22, pull: 410 }
-        ],
-        lasers: [
-          { x: 240, y: 857, w: 20, h: 119, period: 1.85, duty: 0.48, offset: 0.1 },
-          { x: 560, y: 177, w: 20, h: 123, period: 1.85, duty: 0.48, offset: 0.85 },
-          { x: 570, y: 415, w: 103, h: 20, period: 1.8, duty: 0.48, offset: 0.5 },
-          { x: 327, y: 475, w: 98, h: 18, period: 1.85, duty: 0.48, offset: 1.1 }
-        ]
-      }
-    ];
+    // --- GERADOR DE LABIRINTO EM GRADE COM ROTA GARANTIDA ATÉ O TOPO DIREITO ---
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
 
-    // --- NAVEGAÇÃO INTELIGENTE (GRADE BFS) E CÁLCULO DA SAÍDA NO FIM DO PERCURSO ---
-    const GRID_N = 40;
-    const CELL_SIZE = WORLD_SIZE / GRID_N;
-    let levelGridBlocked = [];
+    function generateMazeLevel(config, levelIndex) {
+      const cols = config.cols;
+      const rows = config.rows;
+      const cellW = WORLD_SIZE / cols;
+      const cellH = WORLD_SIZE / rows;
+      const wallT = config.wallThickness || 16;
+      const rng = mulberry32(config.seed + levelIndex * 9973);
 
-    function buildLevelNavGrid(lvl) {
-      levelGridBlocked = Array.from({ length: GRID_N }, () => Array(GRID_N).fill(false));
-      const margin = 14;
-      for (let gy = 0; gy < GRID_N; gy++) {
-        for (let gx = 0; gx < GRID_N; gx++) {
-          const cx = (gx + 0.5) * CELL_SIZE;
-          const cy = (gy + 0.5) * CELL_SIZE;
-          for (const w of lvl.walls) {
-            if (
-              cx >= w[0] - margin &&
-              cx <= w[0] + w[2] + margin &&
-              cy >= w[1] - margin &&
-              cy <= w[1] + w[3] + margin
-            ) {
-              levelGridBlocked[gy][gx] = true;
-              break;
-            }
+      // Cada célula guarda paredes: top, right, bottom, left
+      const grid = Array.from({ length: rows }, () =>
+        Array.from({ length: cols }, () => ({
+          visited: false,
+          top: true,
+          right: true,
+          bottom: true,
+          left: true
+        }))
+      );
+
+      const startCell = { c: 0, r: rows - 1 };
+      const exitCell = { c: cols - 1, r: 0 };
+
+      function carveFrom(c, r) {
+        grid[r][c].visited = true;
+        const dirs = [
+          { dc: 0, dr: -1, wall: 'top', opp: 'bottom' },
+          { dc: 1, dr: 0, wall: 'right', opp: 'left' },
+          { dc: 0, dr: 1, wall: 'bottom', opp: 'top' },
+          { dc: -1, dr: 0, wall: 'left', opp: 'right' }
+        ];
+        for (let i = dirs.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+        }
+        for (const d of dirs) {
+          const nc = c + d.dc;
+          const nr = r + d.dr;
+          if (nc >= 0 && nc < cols && nr >= 0 && nr < rows && !grid[nr][nc].visited) {
+            grid[r][c][d.wall] = false;
+            grid[nr][nc][d.opp] = false;
+            carveFrom(nc, nr);
           }
         }
       }
-    }
 
-    function findNearestWalkableCell(x, y) {
-      const gx0 = Math.max(0, Math.min(GRID_N - 1, Math.floor(x / CELL_SIZE)));
-      const gy0 = Math.max(0, Math.min(GRID_N - 1, Math.floor(y / CELL_SIZE)));
-      if (!levelGridBlocked[gy0][gx0]) return { gx: gx0, gy: gy0 };
+      carveFrom(startCell.c, startCell.r);
 
-      for (let r = 1; r < 8; r++) {
-        for (let dy = -r; dy <= r; dy++) {
-          for (let dx = -r; dx <= r; dx++) {
-            const nx = gx0 + dx;
-            const ny = gy0 + dy;
-            if (nx >= 0 && nx < GRID_N && ny >= 0 && ny < GRID_N && !levelGridBlocked[ny][nx]) {
-              return { gx: nx, gy: ny };
-            }
-          }
+      // Abre laços extras para rotas alternativas contra o Guardião
+      const extraLoops = config.extraLoops || 6;
+      for (let k = 0; k < extraLoops; k++) {
+        const rc = 1 + Math.floor(rng() * Math.max(1, cols - 2));
+        const rr = 1 + Math.floor(rng() * Math.max(1, rows - 2));
+        const options = [
+          { dc: 1, dr: 0, wall: 'right', opp: 'left' },
+          { dc: 0, dr: -1, wall: 'top', opp: 'bottom' },
+          { dc: 0, dr: 1, wall: 'bottom', opp: 'top' },
+          { dc: -1, dr: 0, wall: 'left', opp: 'right' }
+        ];
+        const pick = options[Math.floor(rng() * options.length)];
+        const nc = rc + pick.dc;
+        const nr = rr + pick.dr;
+        if (nc >= 0 && nc < cols && nr >= 0 && nr < rows) {
+          grid[rr][rc][pick.wall] = false;
+          grid[nr][nc][pick.opp] = false;
         }
       }
-      return { gx: gx0, gy: gy0 };
-    }
 
-    function findFarthestExitFromStart(lvl) {
-      const start = findNearestWalkableCell(lvl.start.x, lvl.start.y);
-      const dist = Array.from({ length: GRID_N }, () => Array(GRID_N).fill(-1));
-      const queue = [start];
-      dist[start.gy][start.gx] = 0;
-
-      const dirs = [
-        [1, 0], [-1, 0], [0, 1], [0, -1],
-        [1, 1], [1, -1], [-1, 1], [-1, -1]
+      // Constrói paredes retangulares sem duplicar arestas internas
+      const walls = [
+        [0, 0, WORLD_SIZE, wallT],
+        [0, WORLD_SIZE - wallT, WORLD_SIZE, wallT],
+        [0, 0, wallT, WORLD_SIZE],
+        [WORLD_SIZE - wallT, 0, wallT, WORLD_SIZE]
       ];
 
-      let best = start;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x0 = c * cellW;
+          const y0 = r * cellH;
+          const cell = grid[r][c];
 
-      while (queue.length > 0) {
-        const cur = queue.shift();
-        const curD = dist[cur.gy][cur.gx];
-
-        for (const [dx, dy] of dirs) {
-          const nx = cur.gx + dx;
-          const ny = cur.gy + dy;
-          if (nx < 0 || nx >= GRID_N || ny < 0 || ny >= GRID_N) continue;
-          if (dist[ny][nx] !== -1 || levelGridBlocked[ny][nx]) continue;
-          if (dx !== 0 && dy !== 0) {
-            if (levelGridBlocked[cur.gy][nx] || levelGridBlocked[ny][cur.gx]) continue;
+          if (r > 0 && cell.top) {
+            walls.push([x0, y0 - wallT / 2, cellW, wallT]);
           }
+          if (c < cols - 1 && cell.right) {
+            walls.push([x0 + cellW - wallT / 2, y0, wallT, cellH]);
+          }
+        }
+      }
 
-          const wx = (nx + 0.5) * CELL_SIZE;
-          const wy = (ny + 0.5) * CELL_SIZE;
+      const cellCenter = (c, r) => ({
+        x: (c + 0.5) * cellW,
+        y: (r + 0.5) * cellH
+      });
 
-          const nearBlackHole = (lvl.blackHoles || []).some(
-            (bh) => Math.hypot(wx - bh.x, wy - bh.y) < bh.r * 3.4
-          );
-          const nearLaser = (lvl.lasers || []).some(
-            (lz) => wx >= lz.x - 45 && wx <= lz.x + lz.w + 45 && wy >= lz.y - 45 && wy <= lz.y + lz.h + 45
-          );
-          if (nearBlackHole || nearLaser) continue;
+      const start = cellCenter(startCell.c, startCell.r);
+      const exitPos = cellCenter(exitCell.c, exitCell.r);
+      const minCellDim = Math.min(cellW, cellH);
+      const ballRadius = Math.min(20, Math.max(14, Math.floor(minCellDim * 0.24)));
 
-          dist[ny][nx] = curD + 1;
-          queue.push({ gx: nx, gy: ny });
-          if (dist[ny][nx] > dist[best.gy][best.gx]) {
-            best = { gx: nx, gy: ny };
+      // Posiciona buracos negros em células distantes do início e da saída
+      const blackHoles = [];
+      const bhCount = config.blackHolesCount || 0;
+      const usedCells = new Set([`${startCell.c},${startCell.r}`, `${exitCell.c},${exitCell.r}`]);
+
+      for (let b = 0; b < bhCount; b++) {
+        let placed = false;
+        for (let attempt = 0; attempt < 50; attempt++) {
+          const bc = Math.floor(rng() * cols);
+          const br = Math.floor(rng() * rows);
+          const key = `${bc},${br}`;
+          const distStart = Math.hypot(bc - startCell.c, br - startCell.r);
+          const distExit = Math.hypot(bc - exitCell.c, br - exitCell.r);
+          if (!usedCells.has(key) && distStart >= 2 && distExit >= 2) {
+            usedCells.add(key);
+            const pt = cellCenter(bc, br);
+            blackHoles.push({
+              x: pt.x,
+              y: pt.y,
+              r: Math.max(15, Math.floor(minCellDim * 0.21)),
+              pull: 260 + levelIndex * 14
+            });
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) break;
+      }
+
+      // Posiciona lasers pulsantes em trechos intermediários
+      const lasers = [];
+      const laserCount = config.lasersCount || 0;
+      for (let l = 0; l < laserCount; l++) {
+        for (let attempt = 0; attempt < 50; attempt++) {
+          const lc = 1 + Math.floor(rng() * Math.max(1, cols - 2));
+          const lr = 1 + Math.floor(rng() * Math.max(1, rows - 2));
+          const key = `${lc},${lr}`;
+          const distStart = Math.hypot(lc - startCell.c, lr - startCell.r);
+          const distExit = Math.hypot(lc - exitCell.c, lr - exitCell.r);
+          if (!usedCells.has(key) && distStart >= 2 && distExit >= 2) {
+            usedCells.add(key);
+            const pt = cellCenter(lc, lr);
+            const horizontal = l % 2 === 0;
+            const span = Math.floor(minCellDim * 0.62);
+            lasers.push({
+              x: horizontal ? pt.x - span / 2 : pt.x - 8,
+              y: horizontal ? pt.y - 8 : pt.y - span / 2,
+              w: horizontal ? span : 16,
+              h: horizontal ? 16 : span,
+              period: Math.max(1.85, 2.7 - levelIndex * 0.08),
+              duty: 0.45,
+              offset: l * 0.65
+            });
+            break;
           }
         }
       }
 
       return {
-        x: (best.gx + 0.5) * CELL_SIZE,
-        y: (best.gy + 0.5) * CELL_SIZE,
-        r: lvl.exitRadius || lvl.exit?.r || 35
+        name: config.name,
+        description: config.description,
+        cols,
+        rows,
+        cellW,
+        cellH,
+        grid,
+        ballRadius,
+        monsterDelay: config.monsterDelay,
+        monsterSpeed: config.monsterSpeed,
+        start,
+        exit: { x: exitPos.x, y: exitPos.y, r: Math.max(24, Math.floor(minCellDim * 0.36)) },
+        walls,
+        blackHoles,
+        lasers
       };
     }
 
-    function resolveLevelExit(lvl) {
-      if (lvl.autoExit) {
-        lvl.exit = findFarthestExitFromStart(lvl);
-      }
-    }
+    const LEVEL_CONFIGS = [
+      { name: 'O Despertar', cols: 7, rows: 7, wallThickness: 18, extraLoops: 6, blackHolesCount: 1, lasersCount: 0, monsterDelay: 8, monsterSpeed: 195, seed: 101, description: 'Guardião em 8s. Siga pelos corredores até a saída no canto superior direito.' },
+      { name: 'Corredor de Feixes', cols: 8, rows: 8, wallThickness: 17, extraLoops: 7, blackHolesCount: 1, lasersCount: 1, monsterDelay: 9, monsterSpeed: 205, seed: 202, description: 'Guardião em 9s. Cuidado com o feixe laser e avance para o topo direito.' },
+      { name: 'Becos e Retornos', cols: 8, rows: 8, wallThickness: 17, extraLoops: 7, blackHolesCount: 2, lasersCount: 1, monsterDelay: 10, monsterSpeed: 215, seed: 303, description: 'Guardião em 10s. Desvie dos buracos negros até o canto superior direito.' },
+      { name: 'A Espiral Ascendente', cols: 9, rows: 9, wallThickness: 16, extraLoops: 8, blackHolesCount: 2, lasersCount: 2, monsterDelay: 11, monsterSpeed: 225, seed: 404, description: 'Guardião em 11s. Suba pelo labirinto até a saída no topo direito.' },
+      { name: 'Câmaras em Cadeia', cols: 9, rows: 9, wallThickness: 16, extraLoops: 8, blackHolesCount: 2, lasersCount: 2, monsterDelay: 12, monsterSpeed: 235, seed: 505, description: 'Guardião em 12s. Mantenha o ritmo até o canto superior direito.' },
+      { name: 'Anel Gravitacional', cols: 10, rows: 10, wallThickness: 15, extraLoops: 9, blackHolesCount: 3, lasersCount: 2, monsterDelay: 13, monsterSpeed: 245, seed: 606, description: 'Guardião em 13s. Controle a inclinação perto da gravidade dos buracos negros.' },
+      { name: 'Fortaleza Cruzada', cols: 10, rows: 10, wallThickness: 15, extraLoops: 9, blackHolesCount: 3, lasersCount: 3, monsterDelay: 14, monsterSpeed: 250, seed: 707, description: 'Guardião em 14s. Navegue pelas bifurcações até o canto superior direito.' },
+      { name: 'Serpente de Plasma', cols: 11, rows: 11, wallThickness: 14, extraLoops: 10, blackHolesCount: 3, lasersCount: 3, monsterDelay: 15, monsterSpeed: 255, seed: 808, description: 'Guardião em 15s. Cruze os corredores com lasers até a saída.' },
+      { name: 'Labirinto do Abismo', cols: 11, rows: 11, wallThickness: 14, extraLoops: 10, blackHolesCount: 4, lasersCount: 3, monsterDelay: 16, monsterSpeed: 265, seed: 909, description: 'Guardião em 16s. Precisão máxima até o canto superior direito.' },
+      { name: 'Horizonte Final', cols: 12, rows: 12, wallThickness: 13, extraLoops: 11, blackHolesCount: 4, lasersCount: 4, monsterDelay: 18, monsterSpeed: 275, seed: 1010, description: 'Guardião em 18s. A última rota até a saída no canto superior direito!' }
+    ];
 
-    function getNextWaypointTowardsPlayer(mx, my, px, py) {
-      const start = findNearestWalkableCell(mx, my);
-      const goal = findNearestWalkableCell(px, py);
+    const LEVELS = LEVEL_CONFIGS.map((cfg, idx) => generateMazeLevel(cfg, idx));
 
-      if (start.gx === goal.gx && start.gy === goal.gy) {
+    // --- NAVEGAÇÃO DO GUARDIÃO NA GRADE DO LABIRINTO (BFS POR CÉLULA) ---
+    function getNextWaypointTowardsPlayer(lvl, mx, my, px, py) {
+      const sc = Math.max(0, Math.min(lvl.cols - 1, Math.floor(mx / lvl.cellW)));
+      const sr = Math.max(0, Math.min(lvl.rows - 1, Math.floor(my / lvl.cellH)));
+      const gc = Math.max(0, Math.min(lvl.cols - 1, Math.floor(px / lvl.cellW)));
+      const gr = Math.max(0, Math.min(lvl.rows - 1, Math.floor(py / lvl.cellH)));
+
+      if (sc === gc && sr === gr) {
         return { x: px, y: py };
       }
 
-      const visited = Array.from({ length: GRID_N }, () => Array(GRID_N).fill(false));
-      const parent = Array.from({ length: GRID_N }, () => Array(GRID_N).fill(null));
-      const queue = [start];
-      visited[start.gy][start.gx] = true;
-
-      const dirs = [
-        [1, 0], [-1, 0], [0, 1], [0, -1],
-        [1, 1], [1, -1], [-1, 1], [-1, -1]
-      ];
+      const visited = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(false));
+      const parent = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(null));
+      const queue = [{ c: sc, r: sr }];
+      visited[sr][sc] = true;
 
       let found = false;
       while (queue.length > 0) {
         const cur = queue.shift();
-        if (cur.gx === goal.gx && cur.gy === goal.gy) {
+        if (cur.c === gc && cur.r === gr) {
           found = true;
           break;
         }
-        for (const [dx, dy] of dirs) {
-          const nx = cur.gx + dx;
-          const ny = cur.gy + dy;
-          if (nx < 0 || nx >= GRID_N || ny < 0 || ny >= GRID_N) continue;
-          if (visited[ny][nx] || levelGridBlocked[ny][nx]) continue;
-          if (dx !== 0 && dy !== 0) {
-            if (levelGridBlocked[cur.gy][nx] || levelGridBlocked[ny][cur.gx]) continue;
+        const cell = lvl.grid[cur.r][cur.c];
+        const neighbors = [];
+        if (!cell.top && cur.r > 0) neighbors.push({ c: cur.c, r: cur.r - 1 });
+        if (!cell.right && cur.c < lvl.cols - 1) neighbors.push({ c: cur.c + 1, r: cur.r });
+        if (!cell.bottom && cur.r < lvl.rows - 1) neighbors.push({ c: cur.c, r: cur.r + 1 });
+        if (!cell.left && cur.c > 0) neighbors.push({ c: cur.c - 1, r: cur.r });
+
+        for (const nb of neighbors) {
+          if (!visited[nb.r][nb.c]) {
+            visited[nb.r][nb.c] = true;
+            parent[nb.r][nb.c] = cur;
+            queue.push(nb);
           }
-          visited[ny][nx] = true;
-          parent[ny][nx] = cur;
-          queue.push({ gx: nx, gy: ny });
         }
       }
 
@@ -1309,17 +1094,17 @@
       }
 
       const path = [];
-      let curr = goal;
-      while (curr && !(curr.gx === start.gx && curr.gy === start.gy)) {
+      let curr = { c: gc, r: gr };
+      while (curr && !(curr.c === sc && curr.r === sr)) {
         path.push(curr);
-        curr = parent[curr.gy][curr.gx];
+        curr = parent[curr.r][curr.c];
       }
       path.reverse();
 
-      const step = path[Math.min(1, path.length - 1)] || goal;
+      const step = path[0] || { c: gc, r: gr };
       return {
-        x: (step.gx + 0.5) * CELL_SIZE,
-        y: (step.gy + 0.5) * CELL_SIZE
+        x: (step.c + 0.5) * lvl.cellW,
+        y: (step.r + 0.5) * lvl.cellH
       };
     }
 
@@ -1370,7 +1155,7 @@
       y: 905,
       vx: 0,
       vy: 0,
-      r: 22,
+      r: 20,
       visible: false,
       scale: 1,
       sinkTarget: null
@@ -1381,7 +1166,7 @@
       y: 905,
       vx: 0,
       vy: 0,
-      r: 20,
+      r: 18,
       active: false,
       awakeNotified: false,
       repathTimer: 0,
@@ -1416,7 +1201,7 @@
       monster.y = lvl.start.y;
       monster.vx = 0;
       monster.vy = 0;
-      monster.r = Math.max(17, lvl.ballRadius - 1);
+      monster.r = Math.max(13, lvl.ballRadius - 1);
       monster.active = false;
       monster.awakeNotified = false;
       monster.repathTimer = 0;
@@ -1469,9 +1254,6 @@
       const safeIndex = Math.max(0, Math.min(unlockedMax, index));
       currentLevelIndex = safeIndex;
       const lvl = LEVELS[currentLevelIndex];
-
-      buildLevelNavGrid(lvl);
-      resolveLevelExit(lvl);
 
       ball.x = lvl.start.x;
       ball.y = lvl.start.y;
@@ -1770,7 +1552,7 @@
       monster.repathTimer -= dt;
       if (monster.repathTimer <= 0) {
         monster.repathTimer = 0.16;
-        const wp = getNextWaypointTowardsPlayer(monster.x, monster.y, ball.x, ball.y);
+        const wp = getNextWaypointTowardsPlayer(lvl, monster.x, monster.y, ball.x, ball.y);
         monster.targetX = wp.x;
         monster.targetY = wp.y;
       }
@@ -1837,10 +1619,10 @@
         const dx = bh.x - ball.x;
         const dy = bh.y - ball.y;
         const dist = Math.hypot(dx, dy);
-        const pullRadius = bh.r * 3.1;
+        const pullRadius = bh.r * 3.0;
         if (dist < pullRadius && dist > 1) {
           const factor = 1 - dist / pullRadius;
-          const pullForce = (bh.pull || 360) * factor * factor;
+          const pullForce = (bh.pull || 300) * factor * factor;
           ball.vx += (dx / dist) * pullForce * dt;
           ball.vy += (dy / dist) * pullForce * dt;
         }
@@ -1863,7 +1645,7 @@
       updateMonster(dt, lvl);
       if (gameState !== 'playing') return;
 
-      if (Math.hypot(ball.x - lvl.exit.x, ball.y - lvl.exit.y) < lvl.exit.r * 0.82) {
+      if (Math.hypot(ball.x - lvl.exit.x, ball.y - lvl.exit.y) < lvl.exit.r * 0.88) {
         winLevel();
       }
     }
@@ -1884,8 +1666,8 @@
       if (!monster.active) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(lvl.start.x, lvl.start.y, 35, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-        ctx.lineWidth = 3.5;
+        ctx.arc(lvl.start.x, lvl.start.y, Math.min(32, lvl.cellW * 0.38), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+        ctx.lineWidth = 3;
         ctx.strokeStyle = progress > 0.75 ? '#f97316' : 'rgba(249, 115, 22, 0.55)';
         ctx.stroke();
         ctx.restore();
@@ -1893,11 +1675,11 @@
       }
 
       const wobble = 1 + Math.sin(nowSec * 12) * 0.08;
-      const aura = ctx.createRadialGradient(monster.x, monster.y, monster.r * 0.3, monster.x, monster.y, monster.r * 2.2);
+      const aura = ctx.createRadialGradient(monster.x, monster.y, monster.r * 0.3, monster.x, monster.y, monster.r * 2.1);
       aura.addColorStop(0, 'rgba(249, 115, 22, 0.45)');
       aura.addColorStop(1, 'rgba(249, 115, 22, 0)');
       ctx.beginPath();
-      ctx.arc(monster.x, monster.y, monster.r * 2.2, 0, Math.PI * 2);
+      ctx.arc(monster.x, monster.y, monster.r * 2.1, 0, Math.PI * 2);
       ctx.fillStyle = aura;
       ctx.fill();
 
@@ -1905,18 +1687,18 @@
       ctx.arc(monster.x, monster.y, monster.r * wobble, 0, Math.PI * 2);
       ctx.fillStyle = '#431407';
       ctx.fill();
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.2;
       ctx.strokeStyle = '#f97316';
       ctx.stroke();
 
       const ang = Math.atan2(ball.y - monster.y, ball.x - monster.x);
-      const lookX = Math.cos(ang) * 4;
-      const lookY = Math.sin(ang) * 4;
+      const lookX = Math.cos(ang) * 3.5;
+      const lookY = Math.sin(ang) * 3.5;
 
       ctx.fillStyle = '#fde047';
       ctx.beginPath();
-      ctx.arc(monster.x - 6 + lookX, monster.y - 3 + lookY, 3.2, 0, Math.PI * 2);
-      ctx.arc(monster.x + 6 + lookX, monster.y - 3 + lookY, 3.2, 0, Math.PI * 2);
+      ctx.arc(monster.x - 5 + lookX, monster.y - 2.5 + lookY, 2.8, 0, Math.PI * 2);
+      ctx.arc(monster.x + 5 + lookX, monster.y - 2.5 + lookY, 2.8, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1932,34 +1714,19 @@
       const lvl = LEVELS[currentLevelIndex];
 
       ctx.beginPath();
-      ctx.arc(lvl.start.x, lvl.start.y, 28, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.arc(lvl.start.x, lvl.start.y, Math.min(26, lvl.cellW * 0.32), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
       ctx.stroke();
-
-      const pulse = 1 + Math.sin(nowSec * 4) * 0.06;
-      ctx.beginPath();
-      ctx.arc(lvl.exit.x, lvl.exit.y, lvl.exit.r * pulse, 0, Math.PI * 2);
-      ctx.fillStyle = '#064e3b';
-      ctx.fill();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = '#34d399';
-      ctx.stroke();
-
-      ctx.fillStyle = '#ecfdf5';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('SAÍDA', lvl.exit.x, lvl.exit.y);
 
       for (const bh of lvl.blackHoles) {
-        const grad = ctx.createRadialGradient(bh.x, bh.y, bh.r * 0.4, bh.x, bh.y, bh.r * 2.6);
+        const grad = ctx.createRadialGradient(bh.x, bh.y, bh.r * 0.4, bh.x, bh.y, bh.r * 2.4);
         grad.addColorStop(0, 'rgba(139, 92, 246, 0.22)');
         grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
         ctx.beginPath();
-        ctx.arc(bh.x, bh.y, bh.r * 2.6, 0, Math.PI * 2);
+        ctx.arc(bh.x, bh.y, bh.r * 2.4, 0, Math.PI * 2);
         ctx.fillStyle = grad;
         ctx.fill();
 
@@ -1967,8 +1734,8 @@
         ctx.arc(bh.x, bh.y, bh.r, 0, Math.PI * 2);
         ctx.fillStyle = '#020617';
         ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = 'rgba(167, 139, 250, 0.55)';
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.6)';
         ctx.stroke();
       }
 
@@ -1992,13 +1759,36 @@
         ctx.fillRect(w[0], w[1], w[2], w[3]);
       }
 
+      const pulse = 1 + Math.sin(nowSec * 4) * 0.06;
+      const exitGlow = ctx.createRadialGradient(lvl.exit.x, lvl.exit.y, lvl.exit.r * 0.2, lvl.exit.x, lvl.exit.y, lvl.exit.r * 1.7);
+      exitGlow.addColorStop(0, 'rgba(52, 211, 153, 0.34)');
+      exitGlow.addColorStop(1, 'rgba(52, 211, 153, 0)');
+      ctx.beginPath();
+      ctx.arc(lvl.exit.x, lvl.exit.y, lvl.exit.r * 1.7, 0, Math.PI * 2);
+      ctx.fillStyle = exitGlow;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(lvl.exit.x, lvl.exit.y, lvl.exit.r * pulse, 0, Math.PI * 2);
+      ctx.fillStyle = '#064e3b';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#34d399';
+      ctx.stroke();
+
+      ctx.fillStyle = '#ecfdf5';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SAÍDA', lvl.exit.x, lvl.exit.y);
+
       if (ball.visible) {
         const r = ball.r * ball.scale;
         ctx.beginPath();
         ctx.arc(ball.x, ball.y, r, 0, Math.PI * 2);
         ctx.fillStyle = '#10b981';
         ctx.fill();
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.2;
         ctx.strokeStyle = '#a7f3d0';
         ctx.stroke();
       }
