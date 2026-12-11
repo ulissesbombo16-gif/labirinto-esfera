@@ -104,6 +104,10 @@
       color: #fb7185;
     }
 
+    .stat-value.lives-stat {
+      color: #f43f5e;
+    }
+
     .stat-value.gold {
       color: #fbbf24;
     }
@@ -189,7 +193,7 @@
       position: absolute;
       inset: 10px;
       border-radius: 12px;
-      background: rgba(2, 6, 23, 0.86);
+      background: rgba(2, 6, 23, 0.88);
       backdrop-filter: blur(3px);
       display: flex;
       flex-direction: column;
@@ -407,6 +411,11 @@
           <button id="calibrateBtn" type="button" class="btn-secondary btn-calibrate">Zerar</button>
         </div>
 
+        <div class="stat-box" title="Vidas restantes na fase (5 no início)">
+          <span class="stat-label">Vidas</span>
+          <span id="livesDisplay" class="stat-value lives-stat">5</span>
+        </div>
+
         <div class="stat-box" title="Chaves recolhidas para abrir a saída">
           <span class="stat-label">Chaves</span>
           <span id="keysDisplay" class="stat-value key-stat">0/1</span>
@@ -439,11 +448,20 @@
 
       <div id="startOverlay" class="overlay">
         <h2 id="overlayTitle">Fase 1: O Despertar</h2>
-        <p id="overlayDesc">Recolha as chaves pelo labirinto para abrir a saída no canto superior direito antes que o Guardião te apanhe!</p>
+        <p id="overlayDesc">Você tem <strong>5 vidas</strong>. Recolha as chaves para abrir a saída no canto superior direito antes que o Guardião te apanhe!</p>
         <div class="tip-box">
-          <strong>Chaves</strong> abrem a saída · <strong>Gelo</strong> desliza · <strong>Areia</strong> trava · <strong>Turbo</strong> acelera · <strong>Impulso</strong> (botão, Espaço ou duplo toque na tela) ajuda a escapar.
+          <strong>5 Vidas</strong> · <strong>Chaves</strong> abrem a saída · <strong>Barras de Choque</strong> eletrocutam · <strong>Gelo</strong> desliza · <strong>Areia</strong> trava · <strong>Turbo</strong> acelera · <strong>Impulso</strong> (botão, Espaço ou duplo toque).
         </div>
         <button id="startBtn" type="button" class="btn-primary">Iniciar e Ativar Sensor</button>
+      </div>
+
+      <div id="gameOverOverlay" class="overlay hidden">
+        <h2>Fim das 5 Vidas!</h2>
+        <p id="gameOverStatsText">O labirinto e o Guardião levaram a melhor desta vez.</p>
+        <div class="actions-wrap">
+          <button id="retryFromStartBtn" type="button" class="btn-secondary">Voltar à Fase 1</button>
+          <button id="retryLevelBtn" type="button" class="btn-primary">Tentar Fase Novamente ↻</button>
+        </div>
       </div>
 
       <div id="winOverlay" class="overlay hidden">
@@ -483,12 +501,15 @@
     const ctx = canvas.getContext('2d');
 
     const startOverlay = document.getElementById('startOverlay');
+    const gameOverOverlay = document.getElementById('gameOverOverlay');
     const winOverlay = document.getElementById('winOverlay');
     const gameTitle = document.getElementById('gameTitle');
     const startBtn = document.getElementById('startBtn');
     const calibrateBtn = document.getElementById('calibrateBtn');
     const dashBtn = document.getElementById('dashBtn');
     const resetLevelBtn = document.getElementById('resetLevelBtn');
+    const retryFromStartBtn = document.getElementById('retryFromStartBtn');
+    const retryLevelBtn = document.getElementById('retryLevelBtn');
     const replayLevelBtn = document.getElementById('replayLevelBtn');
     const nextLevelBtn = document.getElementById('nextLevelBtn');
     const invertYBtn = document.getElementById('invertYBtn');
@@ -497,12 +518,14 @@
     const sensitivityRange = document.getElementById('sensitivityRange');
     const timerDisplay = document.getElementById('timerDisplay');
     const fallsDisplay = document.getElementById('fallsDisplay');
+    const livesDisplay = document.getElementById('livesDisplay');
     const bestDisplay = document.getElementById('bestDisplay');
     const hunterDisplay = document.getElementById('hunterDisplay');
     const keysDisplay = document.getElementById('keysDisplay');
     const levelSubtitle = document.getElementById('levelSubtitle');
     const overlayTitle = document.getElementById('overlayTitle');
     const overlayDesc = document.getElementById('overlayDesc');
+    const gameOverStatsText = document.getElementById('gameOverStatsText');
     const winTitle = document.getElementById('winTitle');
     const winStatsText = document.getElementById('winStatsText');
     const sensorStatus = document.getElementById('sensorStatus');
@@ -511,9 +534,10 @@
     const bubbleDot = document.getElementById('bubbleDot');
 
     const WORLD_SIZE = 1000;
-    const STORAGE_KEY = 'labirinto_esfera_progress_v13_roar_laugh';
+    const STORAGE_KEY = 'labirinto_esfera_progress_v15_shock_throne';
     const DASH_COOLDOWN = 3.2;
     const ROAR_INTERVAL = 5.0;
+    const INITIAL_LIVES = 5;
 
     // --- MOTOR DE VIBRAÇÃO TÁTIL ---
     const hapticFeedback = (() => {
@@ -551,19 +575,19 @@
       }
 
       function blackHole() {
-        pulse([70, 30, 110]);
+        pulse([80, 35, 110, 35, 150]);
       }
 
-      function laser() {
-        pulse([30, 20, 30, 20, 45]);
+      function shock() {
+        pulse([35, 18, 35, 18, 45, 18, 60]);
       }
 
       function monsterCatch() {
-        pulse([90, 35, 90, 35, 130]);
+        pulse([100, 40, 100, 40, 140, 40, 160]);
       }
 
       function win() {
-        pulse([40, 35, 70]);
+        pulse([50, 30, 80, 30, 120]);
       }
 
       function toggle() {
@@ -580,7 +604,7 @@
         dashPulse,
         roarPulse,
         blackHole,
-        laser,
+        shock,
         monsterCatch,
         win,
         toggle,
@@ -589,7 +613,7 @@
       };
     })();
 
-    // --- MOTOR DE ÁUDIO DE TERROR / PÂNICO (WEB AUDIO API) ---
+    // --- MOTOR DE ÁUDIO (WEB AUDIO API) ---
     const audioCtx = (() => {
       let ac = null;
       let enabled = true;
@@ -669,7 +693,6 @@
         osc.stop(now + 0.15);
       }
 
-      // Rugido periódico a cada 5s durante a caça
       function playMonsterRoar(distance = 300) {
         const ctxAudio = ensureContext();
         if (!ctxAudio) return;
@@ -751,7 +774,6 @@
         growlLfo.stop(now + duration + 0.02);
       }
 
-      // Gargalhada sinistra em pulsos formantes
       function playMonsterLaugh(intensity = 1.0) {
         const ctxAudio = ensureContext();
         if (!ctxAudio) return;
@@ -805,45 +827,235 @@
         const ctxAudio = ensureContext();
         if (!ctxAudio) return;
         const now = ctxAudio.currentTime;
+        const duration = 1.05;
 
-        const osc = ctxAudio.createOscillator();
-        const gain = ctxAudio.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(42, now + 0.48);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.24, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-        osc.connect(gain);
-        gain.connect(ctxAudio.destination);
-        osc.start(now);
-        osc.stop(now + 0.51);
+        const vortex = ctxAudio.createOscillator();
+        const vGain = ctxAudio.createGain();
+        vortex.type = 'sawtooth';
+        vortex.frequency.setValueAtTime(220, now);
+        vortex.frequency.exponentialRampToValueAtTime(34, now + duration);
+        vGain.gain.setValueAtTime(0.001, now);
+        vGain.gain.linearRampToValueAtTime(0.25, now + 0.06);
+        vGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        vortex.connect(vGain);
+        vGain.connect(ctxAudio.destination);
+        vortex.start(now);
+        vortex.stop(now + duration + 0.02);
+
+        const panicTone = ctxAudio.createOscillator();
+        const vib = ctxAudio.createOscillator();
+        const vibGain = ctxAudio.createGain();
+        const pGain = ctxAudio.createGain();
+
+        panicTone.type = 'triangle';
+        panicTone.frequency.setValueAtTime(640, now + 0.05);
+        panicTone.frequency.linearRampToValueAtTime(760, now + 0.25);
+        panicTone.frequency.exponentialRampToValueAtTime(175, now + duration);
+
+        vib.type = 'sine';
+        vib.frequency.setValueAtTime(16, now + 0.05);
+        vibGain.gain.setValueAtTime(38, now + 0.05);
+
+        pGain.gain.setValueAtTime(0.001, now + 0.05);
+        pGain.gain.linearRampToValueAtTime(0.18, now + 0.12);
+        pGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        vib.connect(vibGain);
+        vibGain.connect(panicTone.frequency);
+        panicTone.connect(pGain);
+        pGain.connect(ctxAudio.destination);
+
+        panicTone.start(now + 0.05);
+        vib.start(now + 0.05);
+        panicTone.stop(now + duration + 0.02);
+        vib.stop(now + duration + 0.02);
       }
 
-      function playLaserHit() {
+      function playMonsterEating() {
         const ctxAudio = ensureContext();
         if (!ctxAudio) return;
         const now = ctxAudio.currentTime;
 
-        const osc1 = ctxAudio.createOscillator();
-        const osc2 = ctxAudio.createOscillator();
-        const gain = ctxAudio.createGain();
-        osc1.type = 'square';
-        osc2.type = 'sawtooth';
-        osc1.frequency.setValueAtTime(880, now);
-        osc1.frequency.exponentialRampToValueAtTime(140, now + 0.24);
-        osc2.frequency.setValueAtTime(620, now);
-        osc2.frequency.exponentialRampToValueAtTime(95, now + 0.26);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.2, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        osc1.connect(gain);
-        osc2.connect(gain);
-        gain.connect(ctxAudio.destination);
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + 0.29);
-        osc2.stop(now + 0.29);
+        const chomps = [0.0, 0.22, 0.44, 0.66];
+        chomps.forEach((offset, idx) => {
+          const t0 = now + offset;
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(135 - idx * 12, t0);
+          osc.frequency.exponentialRampToValueAtTime(42, t0 + 0.16);
+
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.linearRampToValueAtTime(0.26, t0 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.17);
+
+          osc.connect(gain);
+          gain.connect(ctxAudio.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.18);
+
+          if (noiseBuffer) {
+            const crunch = ctxAudio.createBufferSource();
+            crunch.buffer = noiseBuffer;
+            const filter = ctxAudio.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(520 + idx * 90, t0);
+            filter.Q.value = 2.4;
+
+            const cGain = ctxAudio.createGain();
+            cGain.gain.setValueAtTime(0.001, t0);
+            cGain.gain.linearRampToValueAtTime(0.2, t0 + 0.015);
+            cGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
+
+            crunch.connect(filter);
+            filter.connect(cGain);
+            cGain.connect(ctxAudio.destination);
+            crunch.start(t0);
+            crunch.stop(t0 + 0.16);
+          }
+        });
+
+        setTimeout(() => {
+          if (enabled) playMonsterLaugh(1.25);
+        }, 780);
+      }
+
+      // Som de eletrocussão intensa (pulsos elétricos de 60Hz/120Hz + estalos)
+      function playElectrocution() {
+        const ctxAudio = ensureContext();
+        if (!ctxAudio) return;
+        const now = ctxAudio.currentTime;
+        const duration = 1.1;
+
+        const buzz1 = ctxAudio.createOscillator();
+        const buzz2 = ctxAudio.createOscillator();
+        const tremolo = ctxAudio.createOscillator();
+        const tremGain = ctxAudio.createGain();
+        const master = ctxAudio.createGain();
+
+        buzz1.type = 'sawtooth';
+        buzz2.type = 'square';
+        tremolo.type = 'square';
+
+        buzz1.frequency.setValueAtTime(120, now);
+        buzz1.frequency.linearRampToValueAtTime(240, now + 0.25);
+        buzz1.frequency.linearRampToValueAtTime(95, now + duration);
+
+        buzz2.frequency.setValueAtTime(185, now);
+        buzz2.frequency.linearRampToValueAtTime(370, now + 0.25);
+        buzz2.frequency.linearRampToValueAtTime(130, now + duration);
+
+        tremolo.frequency.setValueAtTime(24, now);
+        tremGain.gain.setValueAtTime(0.18, now);
+
+        master.gain.setValueAtTime(0.24, now);
+        master.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        tremolo.connect(tremGain);
+        tremGain.connect(master.gain);
+
+        buzz1.connect(master);
+        buzz2.connect(master);
+        master.connect(ctxAudio.destination);
+
+        if (noiseBuffer) {
+          const spark = ctxAudio.createBufferSource();
+          spark.buffer = noiseBuffer;
+          const filter = ctxAudio.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(1400, now);
+
+          const sGain = ctxAudio.createGain();
+          sGain.gain.setValueAtTime(0.24, now);
+          sGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          spark.connect(filter);
+          filter.connect(sGain);
+          sGain.connect(ctxAudio.destination);
+          spark.start(now);
+          spark.stop(now + duration);
+        }
+
+        buzz1.start(now);
+        buzz2.start(now);
+        tremolo.start(now);
+        buzz1.stop(now + duration + 0.02);
+        buzz2.stop(now + duration + 0.02);
+        tremolo.stop(now + duration + 0.02);
+      }
+
+      // Fanfarra de vitória + estouros de fogos de artifício
+      function playVictoryFireworks() {
+        const ctxAudio = ensureContext();
+        if (!ctxAudio) return;
+        const now = ctxAudio.currentTime;
+
+        // Fanfarra triunfal
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          const start = now + idx * 0.09;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.16, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+          osc.connect(gain);
+          gain.connect(ctxAudio.destination);
+          osc.start(start);
+          osc.stop(start + 0.36);
+        });
+
+        // 4 explosões de fogos de artifício
+        const fireworkTimes = [0.65, 1.05, 1.45, 1.85];
+        fireworkTimes.forEach((offset, idx) => {
+          const t0 = now + offset;
+          // Assobio subindo
+          const whistle = ctxAudio.createOscillator();
+          const wGain = ctxAudio.createGain();
+          whistle.type = 'sine';
+          whistle.frequency.setValueAtTime(520 + idx * 60, t0 - 0.18);
+          whistle.frequency.exponentialRampToValueAtTime(1450 + idx * 90, t0);
+          wGain.gain.setValueAtTime(0.001, t0 - 0.18);
+          wGain.gain.linearRampToValueAtTime(0.06, t0 - 0.05);
+          wGain.gain.exponentialRampToValueAtTime(0.001, t0);
+          whistle.connect(wGain);
+          wGain.connect(ctxAudio.destination);
+          whistle.start(Math.max(now, t0 - 0.18));
+          whistle.stop(t0 + 0.01);
+
+          // Estouro grave + crepitação
+          const boom = ctxAudio.createOscillator();
+          const bGain = ctxAudio.createGain();
+          boom.type = 'sine';
+          boom.frequency.setValueAtTime(145, t0);
+          boom.frequency.exponentialRampToValueAtTime(34, t0 + 0.32);
+          bGain.gain.setValueAtTime(0.24, t0);
+          bGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.34);
+          boom.connect(bGain);
+          bGain.connect(ctxAudio.destination);
+          boom.start(t0);
+          boom.stop(t0 + 0.35);
+
+          if (noiseBuffer) {
+            const crackle = ctxAudio.createBufferSource();
+            crackle.buffer = noiseBuffer;
+            const filter = ctxAudio.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1800, t0);
+            filter.Q.value = 1.2;
+
+            const cGain = ctxAudio.createGain();
+            cGain.gain.setValueAtTime(0.18, t0);
+            cGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42);
+
+            crackle.connect(filter);
+            filter.connect(cGain);
+            cGain.connect(ctxAudio.destination);
+            crackle.start(t0);
+            crackle.stop(t0 + 0.43);
+          }
+        });
       }
 
       function playMonsterAwake() {
@@ -924,7 +1136,6 @@
         oscB.stop(now + duration + 0.02);
         mod.stop(now + duration + 0.02);
 
-        // Gargalhada logo após o despertar
         setTimeout(() => {
           if (enabled) playMonsterLaugh(0.88);
         }, 420);
@@ -989,73 +1200,6 @@
         }
       }
 
-      function playMonsterCatch() {
-        const ctxAudio = ensureContext();
-        if (!ctxAudio) return;
-        const now = ctxAudio.currentTime;
-        const duration = 0.62;
-
-        [148, 209, 98].forEach((freq) => {
-          const osc = ctxAudio.createOscillator();
-          const gain = ctxAudio.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(freq * 1.35, now);
-          osc.frequency.exponentialRampToValueAtTime(freq * 0.42, now + duration);
-
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.18, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-          osc.connect(gain);
-          gain.connect(ctxAudio.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.02);
-        });
-
-        if (noiseBuffer) {
-          const noise = ctxAudio.createBufferSource();
-          noise.buffer = noiseBuffer;
-          const filter = ctxAudio.createBiquadFilter();
-          filter.type = 'highpass';
-          filter.frequency.setValueAtTime(650, now);
-          const nGain = ctxAudio.createGain();
-          nGain.gain.setValueAtTime(0.22, now);
-          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-
-          noise.connect(filter);
-          filter.connect(nGain);
-          nGain.connect(ctxAudio.destination);
-          noise.start(now);
-          noise.stop(now + 0.36);
-        }
-
-        // Gargalhada macabra ao capturar
-        setTimeout(() => {
-          if (enabled) playMonsterLaugh(1.2);
-        }, 140);
-      }
-
-      function playWin() {
-        const ctxAudio = ensureContext();
-        if (!ctxAudio) return;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        const now = ctxAudio.currentTime;
-
-        notes.forEach((freq, idx) => {
-          const osc = ctxAudio.createOscillator();
-          const gain = ctxAudio.createGain();
-          const start = now + idx * 0.08;
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(0.14, start);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
-          osc.connect(gain);
-          gain.connect(ctxAudio.destination);
-          osc.start(start);
-          osc.stop(start + 0.23);
-        });
-      }
-
       return {
         ensureContext,
         toggle,
@@ -1064,11 +1208,11 @@
         playMonsterRoar,
         playMonsterLaugh,
         playBlackHoleFall,
-        playLaserHit,
+        playMonsterEating,
+        playElectrocution,
         playMonsterAwake,
         updateProximityPanic,
-        playMonsterCatch,
-        playWin
+        playVictoryFireworks
       };
     })();
 
@@ -1293,21 +1437,20 @@
     }
 
     const LEVEL_CONFIGS = [
-      { name: 'O Despertar', cols: 8, rows: 8, wallThickness: 18, extraLoops: 2, keysCount: 1, specialFloorsCount: 3, blackHolesCount: 2, lasersCount: 1, monsterDelay: 6, monsterSpeed: 230, fogIntensity: 0, seed: 1101, description: 'Apanhe 1 chave para abrir a saída. Guardião em 6s.' },
-      { name: 'Corredor de Feixes', cols: 9, rows: 9, wallThickness: 17, extraLoops: 2, keysCount: 1, specialFloorsCount: 4, blackHolesCount: 2, lasersCount: 2, monsterDelay: 7, monsterSpeed: 245, fogIntensity: 0, seed: 1202, description: 'Cuidado com o gelo e lasers rápidos. Guardião em 7s.' },
-      { name: 'Becos e Retornos', cols: 9, rows: 9, wallThickness: 17, extraLoops: 2, keysCount: 2, specialFloorsCount: 5, blackHolesCount: 3, lasersCount: 2, monsterDelay: 7, monsterSpeed: 260, fogIntensity: 0, seed: 1303, description: '2 chaves para destravar o topo direito. Guardião em 7s.' },
-      { name: 'A Espiral Ascendente', cols: 10, rows: 10, wallThickness: 16, extraLoops: 2, keysCount: 2, specialFloorsCount: 6, blackHolesCount: 3, lasersCount: 3, monsterDelay: 8, monsterSpeed: 270, fogIntensity: 0.15, seed: 1404, description: 'Pisos especiais e penumbra leve. Guardião em 8s.' },
-      { name: 'Câmaras em Cadeia', cols: 10, rows: 10, wallThickness: 16, extraLoops: 2, keysCount: 2, specialFloorsCount: 7, blackHolesCount: 4, lasersCount: 3, monsterDelay: 9, monsterSpeed: 280, fogIntensity: 0.25, seed: 1505, description: 'Recolha as 2 chaves sem cair na gravidade. Guardião em 9s.' },
-      { name: 'Anel Gravitacional', cols: 11, rows: 11, wallThickness: 15, extraLoops: 2, keysCount: 2, specialFloorsCount: 8, blackHolesCount: 4, lasersCount: 4, monsterDelay: 10, monsterSpeed: 290, fogIntensity: 0.35, seed: 1606, description: 'Buracos negros intensos e visão reduzida. Guardião em 10s.' },
-      { name: 'Fortaleza Cruzada', cols: 11, rows: 11, wallThickness: 15, extraLoops: 1, keysCount: 3, specialFloorsCount: 9, blackHolesCount: 5, lasersCount: 4, monsterDelay: 10, monsterSpeed: 300, fogIntensity: 0.45, seed: 1707, description: '3 chaves e poucos atalhos. Guardião em 10s.' },
-      { name: 'Serpente de Plasma', cols: 12, rows: 12, wallThickness: 14, extraLoops: 1, keysCount: 3, specialFloorsCount: 10, blackHolesCount: 5, lasersCount: 5, monsterDelay: 11, monsterSpeed: 310, fogIntensity: 0.55, seed: 1808, description: 'Use o Impulso com inteligência entre lasers. Guardião em 11s.' },
-      { name: 'Labirinto do Abismo', cols: 12, rows: 12, wallThickness: 14, extraLoops: 1, keysCount: 3, specialFloorsCount: 11, blackHolesCount: 6, lasersCount: 5, monsterDelay: 12, monsterSpeed: 320, fogIntensity: 0.65, seed: 1909, description: 'Tensão máxima na penumbra. Guardião em 12s.' },
-      { name: 'Horizonte Final', cols: 13, rows: 13, wallThickness: 13, extraLoops: 1, keysCount: 3, specialFloorsCount: 12, blackHolesCount: 6, lasersCount: 6, monsterDelay: 14, monsterSpeed: 335, fogIntensity: 0.72, seed: 2010, description: '3 chaves e caçador implacável até a saída!' }
+      { name: 'O Despertar', cols: 8, rows: 8, wallThickness: 18, extraLoops: 2, keysCount: 1, specialFloorsCount: 3, blackHolesCount: 2, lasersCount: 1, monsterDelay: 6, monsterSpeed: 230, fogIntensity: 0, seed: 1101, description: '5 vidas · Apanhe 1 chave para abrir a saída e conquistar o trono!' },
+      { name: 'Corredor de Feixes', cols: 9, rows: 9, wallThickness: 17, extraLoops: 2, keysCount: 1, specialFloorsCount: 4, blackHolesCount: 2, lasersCount: 2, monsterDelay: 7, monsterSpeed: 245, fogIntensity: 0, seed: 1202, description: '5 vidas · Evite as barras de choque e o gelo escorregadio.' },
+      { name: 'Becos e Retornos', cols: 9, rows: 9, wallThickness: 17, extraLoops: 2, keysCount: 2, specialFloorsCount: 5, blackHolesCount: 3, lasersCount: 2, monsterDelay: 7, monsterSpeed: 260, fogIntensity: 0, seed: 1303, description: '5 vidas · 2 chaves para destravar o topo direito.' },
+      { name: 'A Espiral Ascendente', cols: 10, rows: 10, wallThickness: 16, extraLoops: 2, keysCount: 2, specialFloorsCount: 6, blackHolesCount: 3, lasersCount: 3, monsterDelay: 8, monsterSpeed: 270, fogIntensity: 0.15, seed: 1404, description: '5 vidas · Pisos especiais e penumbra leve.' },
+      { name: 'Câmaras em Cadeia', cols: 10, rows: 10, wallThickness: 16, extraLoops: 2, keysCount: 2, specialFloorsCount: 7, blackHolesCount: 4, lasersCount: 3, monsterDelay: 9, monsterSpeed: 280, fogIntensity: 0.25, seed: 1505, description: '5 vidas · Recolha as 2 chaves sem cair nos buracos negros.' },
+      { name: 'Anel Gravitacional', cols: 11, rows: 11, wallThickness: 15, extraLoops: 2, keysCount: 2, specialFloorsCount: 8, blackHolesCount: 4, lasersCount: 4, monsterDelay: 10, monsterSpeed: 290, fogIntensity: 0.35, seed: 1606, description: '5 vidas · Buracos negros intensos e visão reduzida.' },
+      { name: 'Fortaleza Cruzada', cols: 11, rows: 11, wallThickness: 15, extraLoops: 1, keysCount: 3, specialFloorsCount: 9, blackHolesCount: 5, lasersCount: 4, monsterDelay: 10, monsterSpeed: 300, fogIntensity: 0.45, seed: 1707, description: '5 vidas · 3 chaves e poucos atalhos.' },
+      { name: 'Serpente de Plasma', cols: 12, rows: 12, wallThickness: 14, extraLoops: 1, keysCount: 3, specialFloorsCount: 10, blackHolesCount: 5, lasersCount: 5, monsterDelay: 11, monsterSpeed: 310, fogIntensity: 0.55, seed: 1808, description: '5 vidas · Use o Impulso entre as barras de choque.' },
+      { name: 'Labirinto do Abismo', cols: 12, rows: 12, wallThickness: 14, extraLoops: 1, keysCount: 3, specialFloorsCount: 11, blackHolesCount: 6, lasersCount: 5, monsterDelay: 12, monsterSpeed: 320, fogIntensity: 0.65, seed: 1909, description: '5 vidas · Tensão máxima na penumbra.' },
+      { name: 'Horizonte Final', cols: 13, rows: 13, wallThickness: 13, extraLoops: 1, keysCount: 3, specialFloorsCount: 12, blackHolesCount: 6, lasersCount: 6, monsterDelay: 14, monsterSpeed: 335, fogIntensity: 0.72, seed: 2010, description: '5 vidas · 3 chaves e o trono supremo à sua espera!' }
     ];
 
     const LEVELS = LEVEL_CONFIGS.map((cfg, idx) => generateMazeLevel(cfg, idx));
 
-    // --- NAVEGAÇÃO DO GUARDIÃO NA GRADE DO LABIRINTO (BFS POR CÉLULA) ---
     function getNextWaypointTowardsPlayer(lvl, mx, my, px, py) {
       const sc = Math.max(0, Math.min(lvl.cols - 1, Math.floor(mx / lvl.cellW)));
       const sr = Math.max(0, Math.min(lvl.rows - 1, Math.floor(my / lvl.cellH)));
@@ -1414,15 +1557,25 @@
     }
 
     let currentLevelIndex = 0;
-    let gameState = 'idle';
+    let gameState = 'idle'; // idle | playing | blackhole_fall | monster_eating | laser_hit | victory_scene | won | gameover
     let startTime = 0;
     let elapsedTime = 0;
     let fallsCount = 0;
+    let livesLeft = INITIAL_LIVES;
     let lastFrameTime = 0;
     let toastTimer = null;
+    let sceneTimeout = null;
     let dashCooldown = 0;
     let lastCanvasTap = 0;
     let trail = [];
+    let fireworks = [];
+
+    const cutscene = {
+      timer: 0,
+      duration: 1.15,
+      angle: 0,
+      ballScale: 1
+    };
 
     const ball = {
       x: 95,
@@ -1473,6 +1626,11 @@
       toastTimer = setTimeout(() => statusToast.classList.remove('show'), 1900);
     }
 
+    function updateLivesHud() {
+      livesDisplay.textContent = String(Math.max(0, livesLeft));
+      livesDisplay.style.color = livesLeft <= 1 ? '#fb7185' : '#f43f5e';
+    }
+
     function resetKeysAndHud(lvl) {
       for (const k of lvl.keys) {
         k.collected = false;
@@ -1506,6 +1664,7 @@
 
     function updateHudStats() {
       fallsDisplay.textContent = String(fallsCount);
+      updateLivesHud();
       const { records } = loadProgress();
       const rec = records[currentLevelIndex];
       bestDisplay.textContent = typeof rec === 'number' ? `${rec.toFixed(1)}s` : '--.-s';
@@ -1546,11 +1705,13 @@
     }
 
     function loadLevel(index, showStart = true) {
+      clearTimeout(sceneTimeout);
       const { unlockedMax } = loadProgress();
       const safeIndex = Math.max(0, Math.min(unlockedMax, index));
       currentLevelIndex = safeIndex;
       const lvl = LEVELS[currentLevelIndex];
 
+      livesLeft = INITIAL_LIVES;
       ball.x = lvl.start.x;
       ball.y = lvl.start.y;
       ball.vx = 0;
@@ -1559,6 +1720,7 @@
       ball.scale = 1;
       ball.sinkTarget = null;
       trail = [];
+      fireworks = [];
       dashCooldown = 0;
       dashBtn.disabled = false;
       dashBtn.textContent = 'Impulso';
@@ -1576,13 +1738,14 @@
       updateHudStats();
       renderLevelPills();
       winOverlay.classList.add('hidden');
+      gameOverOverlay.classList.add('hidden');
 
       if (showStart) {
         gameState = 'idle';
         ball.visible = false;
         startOverlay.classList.remove('hidden');
       } else {
-        beginPlay();
+        beginPlay(true);
       }
     }
 
@@ -1693,13 +1856,21 @@
       }
     }
 
-    async function beginPlay() {
+    async function beginPlay(resetLives = true) {
+      clearTimeout(sceneTimeout);
       audioCtx.ensureContext();
       await requestSensorIfNeeded();
       tilt.needsRecalibrate = true;
       if (tilt.hasSensorData) calibrateCenter(false);
 
       const lvl = LEVELS[currentLevelIndex];
+      if (resetLives) {
+        livesLeft = INITIAL_LIVES;
+        fallsCount = 0;
+        resetKeysAndHud(lvl);
+      }
+      updateHudStats();
+
       ball.x = lvl.start.x;
       ball.y = lvl.start.y;
       ball.vx = 0;
@@ -1709,14 +1880,15 @@
       ball.sinkTarget = null;
       ball.visible = true;
       trail = [];
+      fireworks = [];
       dashCooldown = 0;
       dashBtn.disabled = false;
       dashBtn.textContent = 'Impulso';
 
-      resetKeysAndHud(lvl);
       resetMonsterForLevel(lvl);
 
       startOverlay.classList.add('hidden');
+      gameOverOverlay.classList.add('hidden');
       winOverlay.classList.add('hidden');
 
       startTime = performance.now();
@@ -1810,26 +1982,43 @@
 
     function handleFail(type, msg, targetPos = null) {
       if (gameState !== 'playing') return;
-      gameState = 'falling';
-      fallsCount += 1;
-      fallsDisplay.textContent = String(fallsCount);
 
+      fallsCount += 1;
+      livesLeft -= 1;
+      updateHudStats();
       ball.sinkTarget = targetPos ? { x: targetPos.x, y: targetPos.y } : { x: ball.x, y: ball.y };
+      cutscene.timer = 0;
+      cutscene.angle = 0;
+      cutscene.ballScale = 1;
 
       if (type === 'blackhole') {
+        gameState = 'blackhole_fall';
+        cutscene.duration = 1.15;
         audioCtx.playBlackHoleFall();
         hapticFeedback.blackHole();
       } else if (type === 'monster') {
-        audioCtx.playMonsterCatch();
+        gameState = 'monster_eating';
+        cutscene.duration = 1.35;
+        audioCtx.playMonsterEating();
         hapticFeedback.monsterCatch();
       } else {
-        audioCtx.playLaserHit();
-        hapticFeedback.laser();
+        gameState = 'laser_hit';
+        cutscene.duration = 1.15;
+        audioCtx.playElectrocution();
+        hapticFeedback.shock();
       }
 
-      showToast(msg);
+      showToast(`${msg} (${Math.max(0, livesLeft)} vida${livesLeft === 1 ? '' : 's'} restante${livesLeft === 1 ? '' : 's'})`);
 
-      setTimeout(() => {
+      sceneTimeout = setTimeout(() => {
+        if (livesLeft <= 0) {
+          gameState = 'gameover';
+          ball.visible = false;
+          gameOverStatsText.textContent = `Você perdeu todas as 5 vidas na Fase ${currentLevelIndex + 1} (${LEVELS[currentLevelIndex].name}).`;
+          gameOverOverlay.classList.remove('hidden');
+          return;
+        }
+
         const lvl = LEVELS[currentLevelIndex];
         ball.x = lvl.start.x;
         ball.y = lvl.start.y;
@@ -1843,14 +2032,49 @@
         elapsedTime = 0;
         resetMonsterForLevel(lvl);
         gameState = 'playing';
-      }, 650);
+      }, Math.round(cutscene.duration * 1000));
     }
 
-    function winLevel() {
+    function spawnFireworkBurst(x, y, hue) {
+      const count = 34;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = 110 + Math.random() * 210;
+        fireworks.push({
+          x,
+          y,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          alpha: 1,
+          hue: (hue + (Math.random() - 0.5) * 35 + 360) % 360,
+          size: 3 + Math.random() * 3
+        });
+      }
+    }
+
+    function startVictorySequence() {
       if (gameState !== 'playing') return;
-      gameState = 'won';
-      audioCtx.playWin();
+      gameState = 'victory_scene';
+      cutscene.timer = 0;
+      cutscene.duration = 2.4;
+      fireworks = [];
+
+      audioCtx.playVictoryFireworks();
       hapticFeedback.win();
+
+      // Fogos escalonados
+      setTimeout(() => { if (gameState === 'victory_scene') spawnFireworkBurst(240, 210, 45); }, 620);
+      setTimeout(() => { if (gameState === 'victory_scene') spawnFireworkBurst(760, 190, 150); }, 1020);
+      setTimeout(() => { if (gameState === 'victory_scene') spawnFireworkBurst(330, 150, 200); }, 1420);
+      setTimeout(() => { if (gameState === 'victory_scene') spawnFireworkBurst(690, 230, 330); }, 1820);
+
+      sceneTimeout = setTimeout(() => {
+        finalizeWinOverlay();
+      }, Math.round(cutscene.duration * 1000));
+    }
+
+    function finalizeWinOverlay() {
+      gameState = 'won';
 
       const { best, isNewBest, medal } = recordLevelCompletion(currentLevelIndex, elapsedTime, fallsCount);
       updateHudStats();
@@ -1898,7 +2122,6 @@
 
       const distToBall = Math.hypot(ball.x - monster.x, ball.y - monster.y);
 
-      // Rugido periódico a cada 5 segundos + gargalhada intercalada
       monster.roarTimer -= dt;
       if (monster.roarTimer <= 0) {
         monster.roarTimer = ROAR_INTERVAL;
@@ -1956,10 +2179,24 @@
         }
       }
 
-      if (gameState === 'falling' && ball.sinkTarget) {
-        ball.x += (ball.sinkTarget.x - ball.x) * 12 * dt;
-        ball.y += (ball.sinkTarget.y - ball.y) * 12 * dt;
-        ball.scale = Math.max(0.05, ball.scale - 2.3 * dt);
+      if (gameState === 'blackhole_fall' || gameState === 'monster_eating' || gameState === 'laser_hit') {
+        cutscene.timer += dt;
+        const p = Math.min(1, cutscene.timer / cutscene.duration);
+        cutscene.angle += dt * 11;
+        cutscene.ballScale = Math.max(0.08, 1 - p * 0.88);
+        return;
+      }
+
+      if (gameState === 'victory_scene') {
+        cutscene.timer += dt;
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const fw = fireworks[i];
+          fw.x += fw.vx * dt;
+          fw.y += fw.vy * dt;
+          fw.vy += 190 * dt;
+          fw.alpha -= dt * 0.95;
+          if (fw.alpha <= 0) fireworks.splice(i, 1);
+        }
         return;
       }
 
@@ -2050,7 +2287,7 @@
         const cx = Math.max(lz.x, Math.min(ball.x, lz.x + lz.w));
         const cy = Math.max(lz.y, Math.min(ball.y, lz.y + lz.h));
         if (Math.hypot(ball.x - cx, ball.y - cy) < ball.r * 0.88) {
-          handleFail('laser', 'Atingido pelo bloco de laser!');
+          handleFail('laser', 'Eletrocutado pela barra de choque!');
           return;
         }
       }
@@ -2061,11 +2298,395 @@
       const allKeysCollected = lvl.keys.every((k) => k.collected);
       if (Math.hypot(ball.x - lvl.exit.x, ball.y - lvl.exit.y) < lvl.exit.r * 0.85) {
         if (allKeysCollected) {
-          winLevel();
+          startVictorySequence();
         } else {
           showToast('Apanhe todas as chaves primeiro!');
         }
       }
+    }
+
+    // Desenha a esfera com rosto de desespero (usada nas cenas de derrota)
+    function drawDesperateBall(cx, cy, radius, rotation = 0, electricMode = false, flashOn = false) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      if (electricMode) {
+        ctx.fillStyle = flashOn ? '#fef08a' : '#0284c7';
+      } else {
+        ctx.fillStyle = '#10b981';
+      }
+      ctx.fill();
+      ctx.lineWidth = Math.max(2, radius * 0.08);
+      ctx.strokeStyle = electricMode ? '#38bdf8' : '#a7f3d0';
+      ctx.stroke();
+
+      // Efeito Raio-X / esqueleto quando eletrocutada
+      if (electricMode && flashOn) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = Math.max(2.5, radius * 0.07);
+        // Crânio / coluna estilizada
+        ctx.beginPath();
+        ctx.arc(0, -radius * 0.14, radius * 0.42, 0, Math.PI * 2);
+        ctx.moveTo(0, radius * 0.28);
+        ctx.lineTo(0, radius * 0.68);
+        ctx.moveTo(-radius * 0.26, radius * 0.44);
+        ctx.lineTo(radius * 0.26, radius * 0.44);
+        ctx.moveTo(-radius * 0.22, radius * 0.58);
+        ctx.lineTo(radius * 0.22, radius * 0.58);
+        ctx.stroke();
+      }
+
+      const eyeOffsetX = radius * 0.34;
+      const eyeOffsetY = -radius * 0.16;
+      const eyeR = Math.max(2.2, radius * 0.22);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-eyeOffsetX, eyeOffsetY, eyeR, 0, Math.PI * 2);
+      ctx.arc(eyeOffsetX, eyeOffsetY, eyeR, 0, Math.PI * 2);
+      ctx.fill();
+
+      const pupilR = Math.max(1.1, eyeR * 0.36);
+      ctx.fillStyle = '#020617';
+      ctx.beginPath();
+      ctx.arc(-eyeOffsetX, eyeOffsetY, pupilR, 0, Math.PI * 2);
+      ctx.arc(eyeOffsetX, eyeOffsetY, pupilR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#064e3b';
+      ctx.lineWidth = Math.max(1.6, radius * 0.07);
+      ctx.beginPath();
+      ctx.moveTo(-eyeOffsetX * 1.4, eyeOffsetY - eyeR * 1.35);
+      ctx.lineTo(-eyeOffsetX * 0.4, eyeOffsetY - eyeR * 1.85);
+      ctx.moveTo(eyeOffsetX * 1.4, eyeOffsetY - eyeR * 1.35);
+      ctx.lineTo(eyeOffsetX * 0.4, eyeOffsetY - eyeR * 1.85);
+      ctx.stroke();
+
+      ctx.fillStyle = '#450a0a';
+      ctx.beginPath();
+      ctx.ellipse(0, radius * 0.34, radius * 0.24, radius * 0.32, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Cena 1: Bola caindo no buraco negro com espiral e rosto de desespero
+    function drawBlackHoleCutscene(nowSec) {
+      const p = Math.min(1, cutscene.timer / cutscene.duration);
+      const centerX = WORLD_SIZE * 0.5;
+      const centerY = WORLD_SIZE * 0.5;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.94)';
+      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+      for (let ring = 0; ring < 5; ring++) {
+        const rBase = 70 + ring * 55;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, rBase, nowSec * (2 + ring * 0.4), nowSec * (2 + ring * 0.4) + Math.PI * 1.45);
+        ctx.lineWidth = 5 - ring * 0.6;
+        ctx.strokeStyle = `rgba(167, 139, 250, ${(0.55 - ring * 0.08).toFixed(2)})`;
+        ctx.stroke();
+      }
+
+      const holeR = 88 + Math.sin(nowSec * 14) * 6;
+      const grad = ctx.createRadialGradient(centerX, centerY, holeR * 0.2, centerX, centerY, holeR * 1.8);
+      grad.addColorStop(0, '#000000');
+      grad.addColorStop(0.65, '#090d16');
+      grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, holeR * 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      const spiralRadius = (1 - p) * 210;
+      const spiralAngle = p * Math.PI * 5;
+      const bx = centerX + Math.cos(spiralAngle) * spiralRadius;
+      const by = centerY + Math.sin(spiralAngle) * spiralRadius;
+      const bRadius = Math.max(14, 68 * (1 - p * 0.72));
+
+      drawDesperateBall(bx, by, bRadius, spiralAngle * 0.6, false, false);
+
+      ctx.fillStyle = '#e9d5ff';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SUGADO PELO BURACO NEGRO!', centerX, 115);
+
+      ctx.restore();
+    }
+
+    // Cena 2: Monstro em formato maior comendo a bola
+    function drawMonsterEatingCutscene(nowSec) {
+      const p = Math.min(1, cutscene.timer / cutscene.duration);
+      const centerX = WORLD_SIZE * 0.5;
+      const centerY = WORLD_SIZE * 0.5 + 15;
+      const biteCycle = Math.abs(Math.sin(nowSec * 18));
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(18, 4, 4, 0.94)';
+      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+      const aura = ctx.createRadialGradient(centerX, centerY, 40, centerX, centerY, 340);
+      aura.addColorStop(0, 'rgba(249, 115, 22, 0.35)');
+      aura.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 340, 0, Math.PI * 2);
+      ctx.fillStyle = aura;
+      ctx.fill();
+
+      const ballX = centerX + (1 - p) * 145;
+      const ballY = centerY + 18 + Math.sin(nowSec * 24) * 8;
+      const ballR = Math.max(10, 52 * (1 - p * 0.78));
+      if (p < 0.92) {
+        drawDesperateBall(ballX, ballY, ballR, Math.sin(nowSec * 30) * 0.35, false, false);
+      }
+
+      const bodyR = 165 + biteCycle * 10;
+      ctx.beginPath();
+      ctx.arc(centerX - 35, centerY, bodyR, 0, Math.PI * 2);
+      ctx.fillStyle = '#431407';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#f97316';
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(centerX - 65, centerY - 62, 16, 0, Math.PI * 2);
+      ctx.arc(centerX - 5, centerY - 62, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(centerX - 58, centerY - 62, 6.5, 0, Math.PI * 2);
+      ctx.arc(centerX + 2, centerY - 62, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const mouthOpen = 18 + biteCycle * 46;
+      ctx.fillStyle = '#1c0404';
+      ctx.beginPath();
+      ctx.ellipse(centerX + 55, centerY + 18, 52 + biteCycle * 14, mouthOpen, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ef4444';
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef9c3';
+      for (let t = -2; t <= 2; t++) {
+        const tx = centerX + 55 + t * 18;
+        const topY = centerY + 18 - mouthOpen * 0.85;
+        const botY = centerY + 18 + mouthOpen * 0.85;
+
+        ctx.beginPath();
+        ctx.moveTo(tx - 7, topY);
+        ctx.lineTo(tx + 7, topY);
+        ctx.lineTo(tx, topY + 16);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(tx - 7, botY);
+        ctx.lineTo(tx + 7, botY);
+        ctx.lineTo(tx, botY - 16);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#fed7aa';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('O GUARDIÃO DEVOROU A ESFERA!', centerX, 105);
+
+      ctx.restore();
+    }
+
+    // Cena 3: Bola sendo eletrocutada nas barras de choque
+    function drawElectrocutionCutscene(nowSec) {
+      const centerX = WORLD_SIZE * 0.5;
+      const centerY = WORLD_SIZE * 0.5 + 15;
+      const flashOn = Math.floor(nowSec * 24) % 2 === 0;
+      const jitterX = (Math.random() - 0.5) * 26;
+      const jitterY = (Math.random() - 0.5) * 26;
+
+      ctx.save();
+      ctx.fillStyle = flashOn ? 'rgba(12, 26, 48, 0.94)' : 'rgba(2, 6, 23, 0.95)';
+      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+      // Duas barras de choque energizadas nas laterais
+      const barLeftX = 210;
+      const barRightX = WORLD_SIZE - 236;
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(barLeftX, 240, 26, 520);
+      ctx.fillRect(barRightX, 240, 26, 520);
+
+      ctx.strokeStyle = '#fda4af';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(barLeftX, 240, 26, 520);
+      ctx.strokeRect(barRightX, 240, 26, 520);
+
+      // Raios elétricos ziguezagueando entre as barras e a esfera
+      for (let bolt = 0; bolt < 7; bolt++) {
+        ctx.beginPath();
+        let px = barLeftX + 26;
+        let py = 310 + bolt * 62;
+        ctx.moveTo(px, py);
+        const segments = 8;
+        for (let s = 1; s <= segments; s++) {
+          const t = s / segments;
+          const nx = px + ((barRightX - (barLeftX + 26)) / segments);
+          const targetY = centerY + (bolt - 3) * 24 * (1 - Math.abs(t - 0.5));
+          const ny = targetY + (Math.random() - 0.5) * 58;
+          ctx.lineTo(nx, ny);
+          px = nx;
+        }
+        ctx.strokeStyle = bolt % 2 === 0 ? '#38bdf8' : '#fef08a';
+        ctx.lineWidth = bolt % 2 === 0 ? 4.5 : 3;
+        ctx.stroke();
+      }
+
+      // Esfera eletrocutada tremendo no meio
+      drawDesperateBall(centerX + jitterX, centerY + jitterY, 72, (Math.random() - 0.5) * 0.3, true, flashOn);
+
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ALTA VOLTAGEM! ELETROCUTADO!', centerX, 115);
+
+      ctx.restore();
+    }
+
+    // Cena 4: Vitória — bola subindo ao trono, erguendo espada + fogos de artifício
+    function drawVictoryCutscene(nowSec) {
+      const p = Math.min(1, cutscene.timer / cutscene.duration);
+      const centerX = WORLD_SIZE * 0.5;
+      const throneBaseY = 760;
+
+      ctx.save();
+      // Céu noturno real
+      const bg = ctx.createLinearGradient(0, 0, 0, WORLD_SIZE);
+      bg.addColorStop(0, '#020617');
+      bg.addColorStop(0.65, '#0f172a');
+      bg.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+      // Partículas de fogos de artifício
+      for (const fw of fireworks) {
+        ctx.beginPath();
+        ctx.arc(fw.x, fw.y, fw.size, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${fw.hue}, 95%, 65%, ${Math.max(0, fw.alpha).toFixed(2)})`;
+        ctx.fill();
+      }
+
+      // Degraus e tapete vermelho até o trono
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(240, throneBaseY, 520, 42);
+      ctx.fillRect(290, throneBaseY - 40, 420, 40);
+      ctx.fillRect(340, throneBaseY - 80, 320, 40);
+
+      ctx.fillStyle = '#991b1b';
+      ctx.fillRect(435, throneBaseY - 80, 130, 122);
+
+      // Trono dourado no topo
+      const throneTopY = throneBaseY - 80;
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(415, throneTopY - 210, 170, 210);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(415, throneTopY - 210, 170, 210);
+
+      // Encosto ornamentado e coroa no topo do trono
+      ctx.fillStyle = '#7f1d1d';
+      ctx.fillRect(433, throneTopY - 190, 134, 175);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(465, throneTopY - 212);
+      ctx.lineTo(482, throneTopY - 242);
+      ctx.lineTo(500, throneTopY - 218);
+      ctx.lineTo(518, throneTopY - 242);
+      ctx.lineTo(535, throneTopY - 212);
+      ctx.closePath();
+      ctx.fill();
+
+      // Posição da esfera caminhando até o trono (0 -> 0.45) e parando triunfante (0.45 -> 1.0)
+      const walkProg = Math.min(1, p / 0.45);
+      const bx = 260 + walkProg * (centerX - 260);
+      const stepBounce = walkProg < 1 ? Math.abs(Math.sin(walkProg * Math.PI * 6)) * 16 : 0;
+      const by = (throneBaseY + 12) - walkProg * 136 - stepBounce;
+      const bRad = 42;
+
+      // Esfera heroica
+      ctx.beginPath();
+      ctx.arc(bx, by, bRad, 0, Math.PI * 2);
+      ctx.fillStyle = '#10b981';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#fde047';
+      ctx.stroke();
+
+      // Olhos determinados e sorriso vitorioso
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(bx - 13, by - 8, 6.5, 0, Math.PI * 2);
+      ctx.arc(bx + 13, by - 8, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#020617';
+      ctx.beginPath();
+      ctx.arc(bx - 12, by - 8, 3, 0, Math.PI * 2);
+      ctx.arc(bx + 14, by - 8, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#052e16';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(bx, by + 6, 14, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // Espada erguida para o alto
+      const raiseProg = Math.max(0, Math.min(1, (p - 0.35) / 0.3));
+      const swordAngle = -0.35 * (1 - raiseProg); // inclina até ficar vertical para cima
+      ctx.save();
+      ctx.translate(bx + 36, by - 6 - raiseProg * 18);
+      ctx.rotate(swordAngle);
+
+      // Cabo e guarda dourada
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(-5, 0, 10, 26);
+      ctx.fillRect(-18, -5, 36, 8);
+
+      // Lâmina brilhante
+      const bladeH = 95 + raiseProg * 28;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(-7, -5);
+      ctx.lineTo(7, -5);
+      ctx.lineTo(5, -bladeH);
+      ctx.lineTo(0, -bladeH - 16);
+      ctx.lineTo(-5, -bladeH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Brilho na ponta da espada quando erguida
+      if (raiseProg > 0.7) {
+        const starR = 14 + Math.sin(nowSec * 18) * 5;
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
+        ctx.beginPath();
+        ctx.arc(0, -bladeH - 16, starR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`FASE ${currentLevelIndex + 1} CONQUISTADA!`, centerX, 95);
+
+      ctx.restore();
     }
 
     function syncCanvasSize() {
@@ -2157,6 +2778,30 @@
       const s = canvas.width / WORLD_SIZE;
       ctx.save();
       ctx.scale(s, s);
+
+      if (gameState === 'blackhole_fall') {
+        drawBlackHoleCutscene(nowSec);
+        ctx.restore();
+        return;
+      }
+
+      if (gameState === 'monster_eating') {
+        drawMonsterEatingCutscene(nowSec);
+        ctx.restore();
+        return;
+      }
+
+      if (gameState === 'laser_hit') {
+        drawElectrocutionCutscene(nowSec);
+        ctx.restore();
+        return;
+      }
+
+      if (gameState === 'victory_scene') {
+        drawVictoryCutscene(nowSec);
+        ctx.restore();
+        return;
+      }
 
       ctx.fillStyle = '#0b1120';
       ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
@@ -2275,7 +2920,7 @@
         ctx.stroke();
       }
 
-      if (gameState === 'playing' || gameState === 'falling') {
+      if (gameState === 'playing') {
         drawMonster(nowSec, lvl);
       }
 
@@ -2340,7 +2985,9 @@
       showToast('Modo teste: todas as 10 fases desbloqueadas!');
     });
 
-    startBtn.addEventListener('click', beginPlay);
+    startBtn.addEventListener('click', () => beginPlay(true));
+    retryLevelBtn.addEventListener('click', () => beginPlay(true));
+    retryFromStartBtn.addEventListener('click', () => loadLevel(0, false));
     dashBtn.addEventListener('click', () => {
       audioCtx.ensureContext();
       triggerDash();
