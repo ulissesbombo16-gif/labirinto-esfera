@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Labirinto da Esfera — 10 Fases & Guardião</title>
+  <title>Labirinto da Esfera — 10 Fases, Saga &amp; Arcadas</title>
   <style>
     * {
       box-sizing: border-box;
@@ -28,10 +28,10 @@
 
     .app {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
     header {
@@ -57,17 +57,8 @@
       flex-shrink: 0;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .subtitle {
-      margin: 2px 0 0;
-      font-size: 11.5px;
-      color: #94a3b8;
-    }
+    h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .subtitle { margin: 2px 0 0; font-size: 11.5px; color: #94a3b8; }
 
     .hud-right {
       display: flex;
@@ -100,25 +91,12 @@
       color: #34d399;
     }
 
-    .stat-value.warn {
-      color: #fb7185;
-    }
-
-    .stat-value.lives-stat {
-      color: #f43f5e;
-    }
-
-    .stat-value.gold {
-      color: #fbbf24;
-    }
-
-    .stat-value.hunter {
-      color: #f97316;
-    }
-
-    .stat-value.key-stat {
-      color: #38bdf8;
-    }
+    .stat-value.warn { color: #fb7185; }
+    .stat-value.lives-stat { color: #f43f5e; }
+    .stat-value.gold { color: #fbbf24; }
+    .stat-value.hunter { color: #f97316; }
+    .stat-value.key-stat { color: #38bdf8; }
+    .stat-value.relic-stat { color: #c084fc; }
 
     .tilt-meter {
       display: flex;
@@ -168,7 +146,7 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       min-height: 290px;
-      max-height: 62dvh;
+      max-height: 60dvh;
       margin: 0 auto;
       padding: 10px;
       border-radius: 18px;
@@ -193,105 +171,95 @@
       position: absolute;
       inset: 10px;
       border-radius: 12px;
-      background: rgba(2, 6, 23, 0.88);
-      backdrop-filter: blur(3px);
+      background: rgba(2, 6, 23, 0.91);
+      backdrop-filter: blur(4px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       text-align: center;
-      gap: 9px;
+      gap: 8px;
       z-index: 5;
+      overflow-y: auto;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
-    .overlay h2 {
-      margin: 0;
-      font-size: 20px;
-      color: #ffffff;
-    }
-
-    .overlay p {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.45;
-      color: #cbd5e1;
-      max-width: 350px;
-    }
+    .overlay h2 { margin: 0; font-size: 19px; color: #ffffff; }
+    .overlay p { margin: 0; font-size: 12.5px; line-height: 1.42; color: #cbd5e1; max-width: 410px; }
 
     .tip-box {
-      font-size: 11px;
-      line-height: 1.45;
+      font-size: 10.8px;
+      line-height: 1.42;
       color: #cbd5e1;
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 8px 11px;
-      max-width: 355px;
+      padding: 7px 10px;
+      max-width: 420px;
     }
 
+    .lb-box {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11px;
+      color: #e2e8f0;
+      text-align: left;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+    }
+
+    .lb-row:last-child { border-bottom: none; }
+
     .btn-primary {
-      margin-top: 4px;
+      margin-top: 3px;
       border: none;
       border-radius: 12px;
-      padding: 12px 26px;
-      font-size: 14px;
+      padding: 10px 22px;
+      font-size: 13.5px;
       font-weight: 800;
       color: #052e16;
       background: #10b981;
       cursor: pointer;
     }
 
-    .btn-primary:hover {
-      background: #34d399;
-    }
+    .btn-primary:hover { background: #34d399; }
 
     .btn-secondary {
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 11.5px;
+      padding: 6px 9px;
+      font-size: 11px;
       font-weight: 600;
       color: #e2e8f0;
       background: #0f172a;
       cursor: pointer;
     }
 
-    .btn-secondary:hover {
-      background: #1e293b;
-    }
-
-    .btn-secondary.active-toggle {
-      border-color: #34d399;
-      color: #6ee7b7;
-    }
-
-    .btn-calibrate {
-      border-color: rgba(56, 189, 248, 0.45);
-      color: #bae6fd;
-    }
-
-    .btn-dash {
-      border-color: rgba(251, 191, 36, 0.55);
-      color: #fde68a;
-    }
-
-    .btn-dash:disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
-    }
+    .btn-secondary:hover { background: #1e293b; }
+    .btn-secondary.active-toggle { border-color: #34d399; color: #6ee7b7; }
+    .btn-calibrate { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+    .btn-dash { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+    .btn-pulse { border-color: rgba(192, 132, 252, 0.6); color: #e9d5ff; }
+    .btn-dash:disabled, .btn-pulse:disabled { opacity: 0.48; cursor: not-allowed; }
 
     .controls-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 11px;
+      gap: 6px;
+      padding: 7px 10px;
       border-radius: 14px;
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid #1e293b;
@@ -300,23 +268,21 @@
     .sens-wrap {
       display: flex;
       align-items: center;
-      gap: 7px;
-      font-size: 11.5px;
+      gap: 6px;
+      font-size: 11px;
       color: #cbd5e1;
       flex: 1;
-      min-width: 110px;
+      min-width: 95px;
     }
 
-    .sens-wrap input {
-      width: 100%;
-      accent-color: #10b981;
-    }
+    .sens-wrap input { width: 100%; accent-color: #10b981; }
 
     .actions-wrap {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
+      justify-content: center;
     }
 
     .status-row {
@@ -330,11 +296,7 @@
       flex-wrap: wrap;
     }
 
-    .level-pills {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
+    .level-pills { display: flex; gap: 4px; flex-wrap: wrap; }
 
     .lvl-btn {
       min-width: 24px;
@@ -349,22 +311,30 @@
       cursor: pointer;
     }
 
-    .lvl-btn.active {
-      background: #10b981;
-      color: #052e16;
-      border-color: #34d399;
+    .lvl-btn.active { background: #10b981; color: #052e16; border-color: #34d399; }
+    .lvl-btn.cleared { border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
+    .lvl-btn.locked { opacity: 0.42; cursor: not-allowed; background: #020617; color: #64748b; }
+
+    .ach-strip {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 0 4px;
     }
 
-    .lvl-btn.cleared {
-      border-color: rgba(52, 211, 153, 0.5);
-      color: #a7f3d0;
-    }
-
-    .lvl-btn.locked {
-      opacity: 0.42;
-      cursor: not-allowed;
-      background: #020617;
+    .ach-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: #0f172a;
       color: #64748b;
+    }
+
+    .ach-badge.unlocked {
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+      background: rgba(66, 32, 6, 0.55);
     }
 
     .toast {
@@ -386,9 +356,7 @@
       z-index: 10;
     }
 
-    .toast.show {
-      opacity: 1;
-    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -421,6 +389,11 @@
           <span id="keysDisplay" class="stat-value key-stat">0/1</span>
         </div>
 
+        <div class="stat-box" title="Relíquias bônus (-0.8s cada no final)">
+          <span class="stat-label">Relíquias</span>
+          <span id="relicsDisplay" class="stat-value relic-stat">0/2</span>
+        </div>
+
         <div class="stat-box" title="Tempo até o Guardião entrar em caça total">
           <span class="stat-label">Caçador</span>
           <span id="hunterDisplay" class="stat-value hunter">6s</span>
@@ -432,8 +405,8 @@
         </div>
 
         <div class="stat-box">
-          <span class="stat-label">Quedas</span>
-          <span id="fallsDisplay" class="stat-value warn">0</span>
+          <span class="stat-label">Pontos</span>
+          <span id="scoreDisplay" class="stat-value">0</span>
         </div>
 
         <div class="stat-box">
@@ -448,10 +421,11 @@
 
       <div id="startOverlay" class="overlay">
         <h2 id="overlayTitle">Fase 1: O Despertar</h2>
-        <p id="overlayDesc">Você tem <strong>5 vidas</strong>. Recolha as chaves para abrir a saída no canto superior direito antes que o Guardião te apanhe!</p>
+        <p id="overlayDesc">Você tem <strong>5 vidas</strong>. Recolha as chaves para abrir a saída!</p>
         <div class="tip-box">
-          <strong>5 Vidas</strong> · <strong>Chaves</strong> abrem a saída · <strong>Barras de Choque</strong> eletrocutam · <strong>Gelo</strong> desliza · <strong>Areia</strong> trava · <strong>Turbo</strong> acelera · <strong>Impulso</strong> (botão, Espaço ou duplo toque).
+          <strong>💎 Relíquias</strong> (-0,8s) · <strong>⚡ Pulso</strong> (<code>E</code>, atordoa 1,8s) · <strong>🌀 Portais</strong> (Fase 3+) · <strong>✨ Santuários</strong> (Fase 4+) · <strong>Impulso</strong> (<code>Espaço</code>/duplo toque).
         </div>
+        <div id="startLeaderboard" class="lb-box"></div>
         <button id="startBtn" type="button" class="btn-primary">Iniciar e Ativar Sensor</button>
       </div>
 
@@ -467,7 +441,9 @@
       <div id="winOverlay" class="overlay hidden">
         <h2 id="winTitle">Fase Concluída!</h2>
         <p id="winStatsText">Tempo: 00.0s · Quedas: 0</p>
+        <div id="winLeaderboard" class="lb-box"></div>
         <div class="actions-wrap">
+          <button id="replayStoryBtn" type="button" class="btn-secondary">Ver Saga</button>
           <button id="replayLevelBtn" type="button" class="btn-secondary">Jogar Novamente</button>
           <button id="nextLevelBtn" type="button" class="btn-primary">Próxima Fase →</button>
         </div>
@@ -483,12 +459,16 @@
       </div>
       <div class="actions-wrap">
         <button id="dashBtn" type="button" class="btn-secondary btn-dash" title="Impulso rápido (Espaço ou duplo toque)">Impulso</button>
-        <button id="soundBtn" type="button" class="btn-secondary active-toggle" title="Ativar/desativar sons">Som: ON</button>
+        <button id="pulseBtn" type="button" class="btn-secondary btn-pulse" title="Atordoa e empurra o Guardião (Tecla E)">Pulso</button>
+        <button id="muteBtn" type="button" class="btn-secondary active-toggle" title="Mute rápido">Mudo: OFF</button>
+        <button id="audioModeBtn" type="button" class="btn-secondary" title="Modo de áudio">Áudio: Tudo</button>
         <button id="vibrateBtn" type="button" class="btn-secondary active-toggle" title="Ativar/desativar vibração">Vibra: ON</button>
-        <button id="invertYBtn" type="button" class="btn-secondary" title="Inverter eixo vertical">Inverter Y</button>
+        <button id="invertYBtn" type="button" class="btn-secondary" title="Inverter eixo vertical">Inv. Y</button>
         <button id="resetLevelBtn" type="button" class="btn-secondary">Reiniciar</button>
       </div>
     </div>
+
+    <div id="achievementsStrip" class="ach-strip"></div>
 
     <div class="status-row">
       <span id="sensorStatus">Sensor: toque em Iniciar para ativar</span>
@@ -507,716 +487,364 @@
     const startBtn = document.getElementById('startBtn');
     const calibrateBtn = document.getElementById('calibrateBtn');
     const dashBtn = document.getElementById('dashBtn');
+    const pulseBtn = document.getElementById('pulseBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const audioModeBtn = document.getElementById('audioModeBtn');
     const resetLevelBtn = document.getElementById('resetLevelBtn');
     const retryFromStartBtn = document.getElementById('retryFromStartBtn');
     const retryLevelBtn = document.getElementById('retryLevelBtn');
+    const replayStoryBtn = document.getElementById('replayStoryBtn');
     const replayLevelBtn = document.getElementById('replayLevelBtn');
     const nextLevelBtn = document.getElementById('nextLevelBtn');
     const invertYBtn = document.getElementById('invertYBtn');
-    const soundBtn = document.getElementById('soundBtn');
     const vibrateBtn = document.getElementById('vibrateBtn');
     const sensitivityRange = document.getElementById('sensitivityRange');
     const timerDisplay = document.getElementById('timerDisplay');
-    const fallsDisplay = document.getElementById('fallsDisplay');
+    const scoreDisplay = document.getElementById('scoreDisplay');
     const livesDisplay = document.getElementById('livesDisplay');
     const bestDisplay = document.getElementById('bestDisplay');
     const hunterDisplay = document.getElementById('hunterDisplay');
     const keysDisplay = document.getElementById('keysDisplay');
+    const relicsDisplay = document.getElementById('relicsDisplay');
     const levelSubtitle = document.getElementById('levelSubtitle');
     const overlayTitle = document.getElementById('overlayTitle');
     const overlayDesc = document.getElementById('overlayDesc');
+    const startLeaderboard = document.getElementById('startLeaderboard');
+    const winLeaderboard = document.getElementById('winLeaderboard');
     const gameOverStatsText = document.getElementById('gameOverStatsText');
     const winTitle = document.getElementById('winTitle');
     const winStatsText = document.getElementById('winStatsText');
     const sensorStatus = document.getElementById('sensorStatus');
     const statusToast = document.getElementById('statusToast');
     const levelPills = document.getElementById('levelPills');
+    const achievementsStrip = document.getElementById('achievementsStrip');
     const bubbleDot = document.getElementById('bubbleDot');
 
     const WORLD_SIZE = 1000;
-    const STORAGE_KEY = 'labirinto_esfera_progress_v15_shock_throne';
+    const STORAGE_KEY = 'labirinto_esfera_progress_v21_unified';
     const DASH_COOLDOWN = 3.2;
+    const PULSE_COOLDOWN = 7.0;
+    const PULSE_STUN_DURATION = 1.8;
     const ROAR_INTERVAL = 5.0;
     const INITIAL_LIVES = 5;
 
-    // --- MOTOR DE VIBRAÇÃO TÁTIL ---
+    const ACHIEVEMENTS = [
+      { id: 'untouchable', label: '🛡️ Intocável', desc: 'Vença uma fase sem quedas' },
+      { id: 'speedster', label: '⚡ Velocista', desc: 'Medalha de Ouro em qualquer fase' },
+      { id: 'relic_hunter', label: '💎 Caçador', desc: 'Colete todas as relíquias de uma fase' },
+      { id: 'tamer', label: '🌀 Domador', desc: 'Atordoe o Guardião com Pulso' },
+      { id: 'saga_master', label: '👑 Mestre da Saga', desc: 'Conclua a Fase 10' }
+    ];
+
+    const SAGA_CHAPTERS = [
+      { title: 'Capítulo I · O Despertar da Luz', lines: ['Nas profundezas frias da Cidadela,', 'a Esfera encontra a Primeira Relíquia.', 'O Guardião desperta nas sombras...'], bgTop: '#020617', bgBot: '#0f2922', accent: '#34d399' },
+      { title: 'Capítulo II · Muralha de Plasma', lines: ['Atravessando o corredor energizado,', 'o brilho da Esfera aquece as pedras antigas.', 'A fortaleza começa a lembrar seu nome.'], bgTop: '#081229', bgBot: '#1e1b4b', accent: '#38bdf8' },
+      { title: 'Capítulo III · Ecos do Passado', lines: ['As chaves revelam runas esquecidas:', '"Aquele que cruzar as dez provações', 'libertará a Torre da escuridão."'], bgTop: '#141024', bgBot: '#2e1065', accent: '#c084fc' },
+      { title: 'Capítulo IV · Além da Penumbra', lines: ['Subindo em espiral, a Esfera descobre', 'que sua própria coragem dissolve a neblina.', 'O Guardião ruge — mas já sente medo.'], bgTop: '#0b1120', bgBot: '#1e293b', accent: '#7dd3fc' },
+      { title: 'Capítulo V · Correntes do Vazio', lines: ['No meio da jornada, as câmaras tremem.', 'Metade dos selos reais foi rompida!', 'A luz da coroa brilha no horizonte distante.'], bgTop: '#1a0b2e', bgBot: '#3b0764', accent: '#a78bfa' },
+      { title: 'Capítulo VI · O Domínio Gravitacional', lines: ['Nem os buracos negros podem prendê-la.', 'A Esfera aprende a dançar sobre o abismo', 'e avança para o coração da fortaleza.'], bgTop: '#020617', bgBot: '#1e1b4b', accent: '#818cf8' },
+      { title: 'Capítulo VII · Os Três Selos', lines: ['Três chaves se fundem num único feixe.', 'No alto do salão real, o eco da Espada', 'chama por sua verdadeira portadora.'], bgTop: '#1c1917', bgBot: '#451a03', accent: '#fbbf24' },
+      { title: 'Capítulo VIII · Fúria de Plasma', lines: ['Barras de choque tentam barrar seu destino,', 'mas a vontade da Esfera é inquebrável.', 'Faltam apenas duas provações!'], bgTop: '#0c192c', bgBot: '#1e293b', accent: '#38bdf8' },
+      { title: 'Capítulo IX · A Última Sombra', lines: ['Diante do portão final, o Guardião recua.', 'Sua aura sombria começa a se desfazer.', 'O amanhecer finalmente está próximo.'], bgTop: '#2a0f18', bgBot: '#431407', accent: '#fb923c' },
+      { title: 'Capítulo X · O Horizonte Glorioso', lines: ['A sombra do Guardião é selada para sempre!', 'A Torre se banha em ouro e luz eterna.', 'Coroada Rainha da Cidadela, a lenda começa!'], bgTop: '#0f172a', bgBot: '#422006', accent: '#fde047' }
+    ];
+
     const hapticFeedback = (() => {
       let enabled = true;
       let lastWallVibe = 0;
       const supported = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
-
       function pulse(pattern) {
         if (!enabled || !supported) return false;
-        try {
-          return navigator.vibrate(pattern);
-        } catch (_) {
-          return false;
-        }
+        try { return navigator.vibrate(pattern); } catch (_) { return false; }
       }
-
-      function wallHit(intensity = 1) {
-        const now = performance.now();
-        if (now - lastWallVibe < 110) return;
-        lastWallVibe = now;
-        const ms = Math.max(15, Math.min(42, Math.round(22 * intensity)));
-        pulse(ms);
-      }
-
-      function keyPickup() {
-        pulse([28, 22, 42]);
-      }
-
-      function dashPulse() {
-        pulse([22, 16, 28]);
-      }
-
-      function roarPulse() {
-        pulse([45, 25, 65]);
-      }
-
-      function blackHole() {
-        pulse([80, 35, 110, 35, 150]);
-      }
-
-      function shock() {
-        pulse([35, 18, 35, 18, 45, 18, 60]);
-      }
-
-      function monsterCatch() {
-        pulse([100, 40, 100, 40, 140, 40, 160]);
-      }
-
-      function win() {
-        pulse([50, 30, 80, 30, 120]);
-      }
-
-      function toggle() {
-        enabled = !enabled;
-        if (!enabled && supported) {
-          try { navigator.vibrate(0); } catch (_) {}
-        }
-        return enabled;
-      }
-
       return {
-        wallHit,
-        keyPickup,
-        dashPulse,
-        roarPulse,
-        blackHole,
-        shock,
-        monsterCatch,
-        win,
-        toggle,
+        wallHit(intensity = 1) {
+          const now = performance.now();
+          if (now - lastWallVibe < 110) return;
+          lastWallVibe = now;
+          pulse(Math.max(15, Math.min(42, Math.round(22 * intensity))));
+        },
+        keyPickup: () => pulse([28, 22, 42]),
+        relicPickup: () => pulse([20, 14, 30, 14, 40]),
+        portal: () => pulse([30, 20, 30]),
+        pulseStun: () => pulse([55, 25, 85]),
+        dashPulse: () => pulse([22, 16, 28]),
+        roarPulse: () => pulse([45, 25, 65]),
+        blackHole: () => pulse([80, 35, 110, 35, 150, 35, 190]),
+        shock: () => pulse([45, 16, 65, 14, 85, 14, 120, 18, 150]),
+        monsterCatch: () => pulse([100, 40, 100, 40, 140, 40, 160]),
+        win: () => pulse([50, 30, 80, 30, 120]),
+        finale: () => pulse([60, 30, 90, 30, 120, 40, 180]),
+        toggle() {
+          enabled = !enabled;
+          if (!enabled && supported) try { navigator.vibrate(0); } catch (_) {}
+          return enabled;
+        },
         isEnabled: () => enabled,
         isSupported: () => supported
       };
     })();
 
-    // --- MOTOR DE ÁUDIO (WEB AUDIO API) ---
     const audioCtx = (() => {
       let ac = null;
-      let enabled = true;
-      let heartbeatTimer = 0;
       let noiseBuffer = null;
+      let muted = false;
+      let mode = 'all';
+      let heartbeatTimer = 0;
 
       function ensureContext() {
-        if (!enabled) return null;
+        if (muted) return null;
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return null;
         if (!ac) {
           ac = new AudioContextClass();
-          const length = ac.sampleRate * 2;
-          noiseBuffer = ac.createBuffer(1, length, ac.sampleRate);
-          const data = noiseBuffer.getChannelData(0);
-          for (let i = 0; i < length; i++) {
-            data[i] = Math.random() * 2 - 1;
-          }
+          const len = ac.sampleRate * 2;
+          noiseBuffer = ac.createBuffer(1, len, ac.sampleRate);
+          const ch = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
         }
-        if (ac.state === 'suspended') {
-          ac.resume().catch(() => {});
-        }
+        if (ac.state === 'suspended') ac.resume().catch(() => {});
         return ac;
       }
 
-      function makeDistortionCurve(amount = 45) {
-        const samples = 44100;
-        const curve = new Float32Array(samples);
-        for (let i = 0; i < samples; i++) {
-          const x = (i * 2) / samples - 1;
-          curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
-        }
-        return curve;
+      function allow(kind) {
+        if (muted) return false;
+        if (mode === 'pulse_only') return kind === 'pulse';
+        if (mode === 'sfx') return kind !== 'story';
+        return true;
       }
 
-      function toggle() {
-        enabled = !enabled;
-        if (enabled) ensureContext();
-        return enabled;
+      function toggleMute() { muted = !muted; if (!muted) ensureContext(); return muted; }
+      function cycleMode() {
+        mode = mode === 'all' ? 'sfx' : mode === 'sfx' ? 'pulse_only' : 'all';
+        return mode;
+      }
+      function getModeLabel() {
+        return mode === 'all' ? 'Áudio: Tudo' : mode === 'sfx' ? 'Áudio: Efeitos' : 'Áudio: Pulsos';
       }
 
-      function playKeyPickup(remainingKeys) {
+      function playTone(freq, dur, type = 'triangle', vol = 0.14, delay = 0) {
         const ctxAudio = ensureContext();
         if (!ctxAudio) return;
-        const now = ctxAudio.currentTime;
-        const freqs = remainingKeys === 0 ? [659.25, 880, 1174.66] : [587.33, 783.99];
-        freqs.forEach((f, i) => {
-          const osc = ctxAudio.createOscillator();
-          const gain = ctxAudio.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, now + i * 0.06);
-          gain.gain.setValueAtTime(0.001, now + i * 0.06);
-          gain.gain.linearRampToValueAtTime(0.14, now + i * 0.06 + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.16);
-          osc.connect(gain);
-          gain.connect(ctxAudio.destination);
-          osc.start(now + i * 0.06);
-          osc.stop(now + i * 0.06 + 0.17);
-        });
-      }
-
-      function playDash() {
-        const ctxAudio = ensureContext();
-        if (!ctxAudio) return;
-        const now = ctxAudio.currentTime;
+        const now = ctxAudio.currentTime + delay;
         const osc = ctxAudio.createOscillator();
         const gain = ctxAudio.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(190, now);
-        osc.frequency.exponentialRampToValueAtTime(460, now + 0.12);
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.14, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
         osc.connect(gain);
         gain.connect(ctxAudio.destination);
         osc.start(now);
-        osc.stop(now + 0.15);
+        osc.stop(now + dur + 0.02);
       }
 
-      function playMonsterRoar(distance = 300) {
-        const ctxAudio = ensureContext();
-        if (!ctxAudio) return;
-        const now = ctxAudio.currentTime;
-        const duration = 0.95;
-        const proxFactor = Math.max(0.45, Math.min(1.25, 1.35 - distance / 520));
-
-        const osc1 = ctxAudio.createOscillator();
-        const osc2 = ctxAudio.createOscillator();
-        const growlLfo = ctxAudio.createOscillator();
-        const growlGain = ctxAudio.createGain();
-
-        osc1.type = 'sawtooth';
-        osc2.type = 'sawtooth';
-        growlLfo.type = 'sine';
-
-        osc1.frequency.setValueAtTime(78, now);
-        osc1.frequency.linearRampToValueAtTime(106, now + 0.18);
-        osc1.frequency.exponentialRampToValueAtTime(42, now + duration);
-
-        osc2.frequency.setValueAtTime(82, now);
-        osc2.frequency.linearRampToValueAtTime(112, now + 0.18);
-        osc2.frequency.exponentialRampToValueAtTime(44.5, now + duration);
-
-        growlLfo.frequency.setValueAtTime(22, now);
-        growlLfo.frequency.linearRampToValueAtTime(13, now + duration);
-        growlGain.gain.setValueAtTime(18, now);
-
-        const shaper = ctxAudio.createWaveShaper();
-        shaper.curve = makeDistortionCurve(70);
-
-        const filter = ctxAudio.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(210, now);
-        filter.frequency.exponentialRampToValueAtTime(760, now + 0.2);
-        filter.frequency.exponentialRampToValueAtTime(150, now + duration);
-        filter.Q.value = 5.0;
-
-        const roarGain = ctxAudio.createGain();
-        roarGain.gain.setValueAtTime(0.001, now);
-        roarGain.gain.linearRampToValueAtTime(0.28 * proxFactor, now + 0.07);
-        roarGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        growlLfo.connect(growlGain);
-        growlGain.connect(osc1.frequency);
-        growlGain.connect(osc2.frequency);
-
-        osc1.connect(shaper);
-        osc2.connect(shaper);
-        shaper.connect(filter);
-        filter.connect(roarGain);
-        roarGain.connect(ctxAudio.destination);
-
-        if (noiseBuffer) {
-          const noise = ctxAudio.createBufferSource();
-          noise.buffer = noiseBuffer;
-          const nFilter = ctxAudio.createBiquadFilter();
-          nFilter.type = 'bandpass';
-          nFilter.frequency.setValueAtTime(420, now);
-          nFilter.Q.value = 1.8;
-
-          const nGain = ctxAudio.createGain();
-          nGain.gain.setValueAtTime(0.001, now);
-          nGain.gain.linearRampToValueAtTime(0.18 * proxFactor, now + 0.09);
-          nGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-          noise.connect(nFilter);
-          nFilter.connect(nGain);
-          nGain.connect(ctxAudio.destination);
-          noise.start(now);
-          noise.stop(now + duration);
-        }
-
-        osc1.start(now);
-        osc2.start(now);
-        growlLfo.start(now);
-        osc1.stop(now + duration + 0.02);
-        osc2.stop(now + duration + 0.02);
-        growlLfo.stop(now + duration + 0.02);
+      function playKeyPickup(rem) {
+        if (!allow('sfx')) return;
+        const freqs = rem === 0 ? [659.25, 880, 1174.66] : [587.33, 783.99];
+        freqs.forEach((f, i) => playTone(f, 0.16, 'triangle', 0.14, i * 0.06));
       }
 
-      function playMonsterLaugh(intensity = 1.0) {
-        const ctxAudio = ensureContext();
-        if (!ctxAudio) return;
-        const now = ctxAudio.currentTime;
-        const syllables = [
-          { t: 0.00, dur: 0.11, f0: 290, f1: 235, formant: 920 },
-          { t: 0.13, dur: 0.11, f0: 315, f1: 250, formant: 980 },
-          { t: 0.26, dur: 0.12, f0: 340, f1: 265, formant: 1050 },
-          { t: 0.40, dur: 0.14, f0: 365, f1: 270, formant: 1120 },
-          { t: 0.56, dur: 0.20, f0: 325, f1: 195, formant: 860 }
-        ];
-
-        syllables.forEach((s) => {
-          const t0 = now + s.t;
-          const voice = ctxAudio.createOscillator();
-          const sub = ctxAudio.createOscillator();
-          const formantFilter = ctxAudio.createBiquadFilter();
-          const env = ctxAudio.createGain();
-
-          voice.type = 'sawtooth';
-          sub.type = 'square';
-
-          voice.frequency.setValueAtTime(s.f0, t0);
-          voice.frequency.exponentialRampToValueAtTime(s.f1, t0 + s.dur);
-
-          sub.frequency.setValueAtTime(s.f0 * 0.5, t0);
-          sub.frequency.exponentialRampToValueAtTime(s.f1 * 0.5, t0 + s.dur);
-
-          formantFilter.type = 'bandpass';
-          formantFilter.frequency.setValueAtTime(s.formant, t0);
-          formantFilter.Q.value = 3.8;
-
-          const peak = Math.min(0.26, 0.17 * intensity);
-          env.gain.setValueAtTime(0.001, t0);
-          env.gain.linearRampToValueAtTime(peak, t0 + 0.02);
-          env.gain.exponentialRampToValueAtTime(0.001, t0 + s.dur);
-
-          voice.connect(formantFilter);
-          sub.connect(formantFilter);
-          formantFilter.connect(env);
-          env.connect(ctxAudio.destination);
-
-          voice.start(t0);
-          sub.start(t0);
-          voice.stop(t0 + s.dur + 0.02);
-          sub.stop(t0 + s.dur + 0.02);
-        });
+      function playRelicPickup() {
+        if (!allow('sfx')) return;
+        [783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 0.14, 'sine', 0.13, i * 0.05));
       }
 
-      function playBlackHoleFall() {
-        const ctxAudio = ensureContext();
-        if (!ctxAudio) return;
-        const now = ctxAudio.currentTime;
-        const duration = 1.05;
-
-        const vortex = ctxAudio.createOscillator();
-        const vGain = ctxAudio.createGain();
-        vortex.type = 'sawtooth';
-        vortex.frequency.setValueAtTime(220, now);
-        vortex.frequency.exponentialRampToValueAtTime(34, now + duration);
-        vGain.gain.setValueAtTime(0.001, now);
-        vGain.gain.linearRampToValueAtTime(0.25, now + 0.06);
-        vGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        vortex.connect(vGain);
-        vGain.connect(ctxAudio.destination);
-        vortex.start(now);
-        vortex.stop(now + duration + 0.02);
-
-        const panicTone = ctxAudio.createOscillator();
-        const vib = ctxAudio.createOscillator();
-        const vibGain = ctxAudio.createGain();
-        const pGain = ctxAudio.createGain();
-
-        panicTone.type = 'triangle';
-        panicTone.frequency.setValueAtTime(640, now + 0.05);
-        panicTone.frequency.linearRampToValueAtTime(760, now + 0.25);
-        panicTone.frequency.exponentialRampToValueAtTime(175, now + duration);
-
-        vib.type = 'sine';
-        vib.frequency.setValueAtTime(16, now + 0.05);
-        vibGain.gain.setValueAtTime(38, now + 0.05);
-
-        pGain.gain.setValueAtTime(0.001, now + 0.05);
-        pGain.gain.linearRampToValueAtTime(0.18, now + 0.12);
-        pGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        vib.connect(vibGain);
-        vibGain.connect(panicTone.frequency);
-        panicTone.connect(pGain);
-        pGain.connect(ctxAudio.destination);
-
-        panicTone.start(now + 0.05);
-        vib.start(now + 0.05);
-        panicTone.stop(now + duration + 0.02);
-        vib.stop(now + duration + 0.02);
+      function playPortal() {
+        if (!allow('sfx')) return;
+        playTone(320, 0.18, 'sine', 0.14, 0);
+        playTone(720, 0.22, 'sine', 0.12, 0.07);
       }
 
-      function playMonsterEating() {
-        const ctxAudio = ensureContext();
-        if (!ctxAudio) return;
-        const now = ctxAudio.currentTime;
-
-        const chomps = [0.0, 0.22, 0.44, 0.66];
-        chomps.forEach((offset, idx) => {
-          const t0 = now + offset;
-          const osc = ctxAudio.createOscillator();
-          const gain = ctxAudio.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(135 - idx * 12, t0);
-          osc.frequency.exponentialRampToValueAtTime(42, t0 + 0.16);
-
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.linearRampToValueAtTime(0.26, t0 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.17);
-
-          osc.connect(gain);
-          gain.connect(ctxAudio.destination);
-          osc.start(t0);
-          osc.stop(t0 + 0.18);
-
-          if (noiseBuffer) {
-            const crunch = ctxAudio.createBufferSource();
-            crunch.buffer = noiseBuffer;
-            const filter = ctxAudio.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.setValueAtTime(520 + idx * 90, t0);
-            filter.Q.value = 2.4;
-
-            const cGain = ctxAudio.createGain();
-            cGain.gain.setValueAtTime(0.001, t0);
-            cGain.gain.linearRampToValueAtTime(0.2, t0 + 0.015);
-            cGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
-
-            crunch.connect(filter);
-            filter.connect(cGain);
-            cGain.connect(ctxAudio.destination);
-            crunch.start(t0);
-            crunch.stop(t0 + 0.16);
-          }
-        });
-
-        setTimeout(() => {
-          if (enabled) playMonsterLaugh(1.25);
-        }, 780);
+      function playPulseStun() {
+        if (!allow('pulse')) return;
+        playTone(540, 0.24, 'sawtooth', 0.14, 0);
+        playTone(220, 0.35, 'triangle', 0.18, 0.04);
       }
 
-      // Som de eletrocussão intensa (pulsos elétricos de 60Hz/120Hz + estalos)
-      function playElectrocution() {
-        const ctxAudio = ensureContext();
-        if (!ctxAudio) return;
-        const now = ctxAudio.currentTime;
-        const duration = 1.1;
-
-        const buzz1 = ctxAudio.createOscillator();
-        const buzz2 = ctxAudio.createOscillator();
-        const tremolo = ctxAudio.createOscillator();
-        const tremGain = ctxAudio.createGain();
-        const master = ctxAudio.createGain();
-
-        buzz1.type = 'sawtooth';
-        buzz2.type = 'square';
-        tremolo.type = 'square';
-
-        buzz1.frequency.setValueAtTime(120, now);
-        buzz1.frequency.linearRampToValueAtTime(240, now + 0.25);
-        buzz1.frequency.linearRampToValueAtTime(95, now + duration);
-
-        buzz2.frequency.setValueAtTime(185, now);
-        buzz2.frequency.linearRampToValueAtTime(370, now + 0.25);
-        buzz2.frequency.linearRampToValueAtTime(130, now + duration);
-
-        tremolo.frequency.setValueAtTime(24, now);
-        tremGain.gain.setValueAtTime(0.18, now);
-
-        master.gain.setValueAtTime(0.24, now);
-        master.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        tremolo.connect(tremGain);
-        tremGain.connect(master.gain);
-
-        buzz1.connect(master);
-        buzz2.connect(master);
-        master.connect(ctxAudio.destination);
-
-        if (noiseBuffer) {
-          const spark = ctxAudio.createBufferSource();
-          spark.buffer = noiseBuffer;
-          const filter = ctxAudio.createBiquadFilter();
-          filter.type = 'highpass';
-          filter.frequency.setValueAtTime(1400, now);
-
-          const sGain = ctxAudio.createGain();
-          sGain.gain.setValueAtTime(0.24, now);
-          sGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-          spark.connect(filter);
-          filter.connect(sGain);
-          sGain.connect(ctxAudio.destination);
-          spark.start(now);
-          spark.stop(now + duration);
-        }
-
-        buzz1.start(now);
-        buzz2.start(now);
-        tremolo.start(now);
-        buzz1.stop(now + duration + 0.02);
-        buzz2.stop(now + duration + 0.02);
-        tremolo.stop(now + duration + 0.02);
+      function playDash() {
+        if (!allow('sfx')) return;
+        playTone(240, 0.14, 'sine', 0.14, 0);
       }
 
-      // Fanfarra de vitória + estouros de fogos de artifício
-      function playVictoryFireworks() {
-        const ctxAudio = ensureContext();
-        if (!ctxAudio) return;
-        const now = ctxAudio.currentTime;
+      function playStoryChord(isFinale = false) {
+        if (!allow('story')) return;
+        const notes = isFinale ? [261.63, 329.63, 392.0, 523.25, 659.25] : [220, 261.63, 329.63, 440];
+        notes.forEach((f, i) => playTone(f, isFinale ? 2.2 : 1.5, 'triangle', isFinale ? 0.11 : 0.08, i * 0.08));
+      }
 
-        // Fanfarra triunfal
-        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-        notes.forEach((freq, idx) => {
-          const osc = ctxAudio.createOscillator();
-          const gain = ctxAudio.createGain();
-          const start = now + idx * 0.09;
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(0.16, start);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
-          osc.connect(gain);
-          gain.connect(ctxAudio.destination);
-          osc.start(start);
-          osc.stop(start + 0.36);
-        });
-
-        // 4 explosões de fogos de artifício
-        const fireworkTimes = [0.65, 1.05, 1.45, 1.85];
-        fireworkTimes.forEach((offset, idx) => {
-          const t0 = now + offset;
-          // Assobio subindo
-          const whistle = ctxAudio.createOscillator();
-          const wGain = ctxAudio.createGain();
-          whistle.type = 'sine';
-          whistle.frequency.setValueAtTime(520 + idx * 60, t0 - 0.18);
-          whistle.frequency.exponentialRampToValueAtTime(1450 + idx * 90, t0);
-          wGain.gain.setValueAtTime(0.001, t0 - 0.18);
-          wGain.gain.linearRampToValueAtTime(0.06, t0 - 0.05);
-          wGain.gain.exponentialRampToValueAtTime(0.001, t0);
-          whistle.connect(wGain);
-          wGain.connect(ctxAudio.destination);
-          whistle.start(Math.max(now, t0 - 0.18));
-          whistle.stop(t0 + 0.01);
-
-          // Estouro grave + crepitação
-          const boom = ctxAudio.createOscillator();
-          const bGain = ctxAudio.createGain();
-          boom.type = 'sine';
-          boom.frequency.setValueAtTime(145, t0);
-          boom.frequency.exponentialRampToValueAtTime(34, t0 + 0.32);
-          bGain.gain.setValueAtTime(0.24, t0);
-          bGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.34);
-          boom.connect(bGain);
-          bGain.connect(ctxAudio.destination);
-          boom.start(t0);
-          boom.stop(t0 + 0.35);
-
-          if (noiseBuffer) {
-            const crackle = ctxAudio.createBufferSource();
-            crackle.buffer = noiseBuffer;
-            const filter = ctxAudio.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.setValueAtTime(1800, t0);
-            filter.Q.value = 1.2;
-
-            const cGain = ctxAudio.createGain();
-            cGain.gain.setValueAtTime(0.18, t0);
-            cGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42);
-
-            crackle.connect(filter);
-            filter.connect(cGain);
-            cGain.connect(ctxAudio.destination);
-            crackle.start(t0);
-            crackle.stop(t0 + 0.43);
-          }
-        });
+      function playMonsterRoar() {
+        if (!allow('sfx')) return;
+        playTone(78, 0.75, 'sawtooth', 0.16, 0);
       }
 
       function playMonsterAwake() {
+        if (!allow('sfx')) return;
+        playTone(62, 0.85, 'sawtooth', 0.18, 0);
+      }
+
+      function playBlackHoleFall() {
+        if (!allow('sfx')) return;
         const ctxAudio = ensureContext();
         if (!ctxAudio) return;
         const now = ctxAudio.currentTime;
-        const duration = 1.15;
 
-        const oscA = ctxAudio.createOscillator();
-        const oscB = ctxAudio.createOscillator();
-        const mod = ctxAudio.createOscillator();
-        const modGain = ctxAudio.createGain();
-
-        oscA.type = 'sawtooth';
-        oscB.type = 'sawtooth';
-        mod.type = 'sine';
-
-        oscA.frequency.setValueAtTime(56, now);
-        oscA.frequency.linearRampToValueAtTime(74, now + 0.28);
-        oscA.frequency.exponentialRampToValueAtTime(38, now + duration);
-
-        oscB.frequency.setValueAtTime(59.5, now);
-        oscB.frequency.linearRampToValueAtTime(78, now + 0.28);
-        oscB.frequency.exponentialRampToValueAtTime(40.5, now + duration);
-
-        mod.frequency.setValueAtTime(26, now);
-        mod.frequency.linearRampToValueAtTime(14, now + duration);
-        modGain.gain.setValueAtTime(22, now);
-
-        const shaper = ctxAudio.createWaveShaper();
-        shaper.curve = makeDistortionCurve(55);
-
-        const filter = ctxAudio.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(190, now);
-        filter.frequency.exponentialRampToValueAtTime(620, now + 0.25);
-        filter.frequency.exponentialRampToValueAtTime(140, now + duration);
-        filter.Q.value = 4.5;
-
-        const masterGain = ctxAudio.createGain();
-        masterGain.gain.setValueAtTime(0.001, now);
-        masterGain.gain.linearRampToValueAtTime(0.32, now + 0.08);
-        masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        mod.connect(modGain);
-        modGain.connect(oscA.frequency);
-        modGain.connect(oscB.frequency);
-
-        oscA.connect(shaper);
-        oscB.connect(shaper);
-        shaper.connect(filter);
-        filter.connect(masterGain);
-        masterGain.connect(ctxAudio.destination);
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(46, now + 1.25);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+        osc.connect(gain);
+        gain.connect(ctxAudio.destination);
+        osc.start(now);
+        osc.stop(now + 1.35);
 
         if (noiseBuffer) {
-          const noise = ctxAudio.createBufferSource();
-          noise.buffer = noiseBuffer;
-          const nFilter = ctxAudio.createBiquadFilter();
-          nFilter.type = 'bandpass';
-          nFilter.frequency.setValueAtTime(340, now);
-          nFilter.Q.value = 2.2;
+          const src = ctxAudio.createBufferSource();
+          src.buffer = noiseBuffer;
+          const filter = ctxAudio.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.Q.setValueAtTime(3.2, now);
+          filter.frequency.setValueAtTime(1400, now);
+          filter.frequency.exponentialRampToValueAtTime(140, now + 1.25);
           const nGain = ctxAudio.createGain();
           nGain.gain.setValueAtTime(0.001, now);
-          nGain.gain.linearRampToValueAtTime(0.18, now + 0.12);
-          nGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-          noise.connect(nFilter);
-          nFilter.connect(nGain);
+          nGain.gain.linearRampToValueAtTime(0.20, now + 0.1);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+          src.connect(filter);
+          filter.connect(nGain);
           nGain.connect(ctxAudio.destination);
-          noise.start(now);
-          noise.stop(now + duration);
+          src.start(now);
+          src.stop(now + 1.35);
         }
+      }
 
-        oscA.start(now);
-        oscB.start(now);
-        mod.start(now);
-        oscA.stop(now + duration + 0.02);
-        oscB.stop(now + duration + 0.02);
-        mod.stop(now + duration + 0.02);
+      function playMonsterEating() {
+        if (!allow('sfx')) return;
+        [0, 0.2, 0.4, 0.6].forEach((d) => playTone(120, 0.15, 'sawtooth', 0.18, d));
+      }
 
-        setTimeout(() => {
-          if (enabled) playMonsterLaugh(0.88);
-        }, 420);
+      function playElectrocution() {
+        if (!allow('sfx')) return;
+        const ctxAudio = ensureContext();
+        if (!ctxAudio) return;
+        const now = ctxAudio.currentTime;
+
+        const buzz = ctxAudio.createOscillator();
+        const lfo = ctxAudio.createOscillator();
+        const lfoGain = ctxAudio.createGain();
+        const gain = ctxAudio.createGain();
+
+        buzz.type = 'sawtooth';
+        buzz.frequency.setValueAtTime(120, now);
+        buzz.frequency.linearRampToValueAtTime(240, now + 0.18);
+        buzz.frequency.linearRampToValueAtTime(95, now + 0.95);
+
+        lfo.type = 'square';
+        lfo.frequency.setValueAtTime(34, now);
+        lfoGain.gain.setValueAtTime(85, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(buzz.frequency);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.26, now + 0.02);
+        gain.gain.setValueAtTime(0.22, now + 0.65);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+
+        buzz.connect(gain);
+        gain.connect(ctxAudio.destination);
+        buzz.start(now);
+        lfo.start(now);
+        buzz.stop(now + 1.2);
+        lfo.stop(now + 1.2);
+
+        if (noiseBuffer) {
+          const src = ctxAudio.createBufferSource();
+          src.buffer = noiseBuffer;
+          const hp = ctxAudio.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(1800, now);
+          const nGain = ctxAudio.createGain();
+          nGain.gain.setValueAtTime(0.24, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          src.connect(hp);
+          hp.connect(nGain);
+          nGain.connect(ctxAudio.destination);
+          src.start(now);
+          src.stop(now + 0.7);
+        }
+      }
+
+      function playFireworkPop(delay = 0, intensity = 1) {
+        if (!allow('sfx')) return;
+        const ctxAudio = ensureContext();
+        if (!ctxAudio || !noiseBuffer) return;
+        const now = ctxAudio.currentTime + delay;
+
+        const whistle = ctxAudio.createOscillator();
+        const wGain = ctxAudio.createGain();
+        whistle.type = 'sine';
+        whistle.frequency.setValueAtTime(520 + Math.random() * 260, now);
+        whistle.frequency.exponentialRampToValueAtTime(1450 + Math.random() * 400, now + 0.14);
+        wGain.gain.setValueAtTime(0.001, now);
+        wGain.gain.linearRampToValueAtTime(0.06 * intensity, now + 0.03);
+        wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        whistle.connect(wGain);
+        wGain.connect(ctxAudio.destination);
+        whistle.start(now);
+        whistle.stop(now + 0.16);
+
+        const src = ctxAudio.createBufferSource();
+        src.buffer = noiseBuffer;
+        const bp = ctxAudio.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(900 + Math.random() * 700, now + 0.12);
+        bp.Q.setValueAtTime(0.8, now + 0.12);
+        const nGain = ctxAudio.createGain();
+        nGain.gain.setValueAtTime(0.001, now + 0.12);
+        nGain.gain.linearRampToValueAtTime(0.22 * intensity, now + 0.14);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        src.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(ctxAudio.destination);
+        src.start(now + 0.12);
+        src.stop(now + 0.5);
+      }
+
+      function playVictoryFireworks(isFinale = false) {
+        if (!allow('sfx')) return;
+        const notes = isFinale
+          ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]
+          : [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((f, i) => playTone(f, 0.36, 'triangle', 0.14, i * 0.09));
+        playFireworkPop(0.08, isFinale ? 1.15 : 0.95);
       }
 
       function updateProximityPanic(dt, distance) {
-        if (!enabled) return;
+        if (!allow('pulse')) return;
         const ctxAudio = ensureContext();
         if (!ctxAudio) return;
-
         const panic = Math.max(0, Math.min(1, (480 - distance) / 410));
-        if (panic <= 0.02) {
-          heartbeatTimer = 0;
-          return;
-        }
-
+        if (panic <= 0.02) { heartbeatTimer = 0; return; }
         heartbeatTimer -= dt;
         if (heartbeatTimer > 0) return;
-
         heartbeatTimer = 1.15 - panic * 0.85;
-
-        const now = ctxAudio.currentTime;
-        const vol = 0.08 + panic * 0.24;
-
-        [0, 0.13].forEach((offset, idx) => {
-          const osc = ctxAudio.createOscillator();
-          const gain = ctxAudio.createGain();
-          const t0 = now + offset;
-          osc.type = 'sine';
-          const baseFreq = idx === 0 ? 62 : 48;
-          osc.frequency.setValueAtTime(baseFreq, t0);
-          osc.frequency.exponentialRampToValueAtTime(26, t0 + 0.11);
-
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.linearRampToValueAtTime(idx === 0 ? vol : vol * 0.72, t0 + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
-
-          osc.connect(gain);
-          gain.connect(ctxAudio.destination);
-          osc.start(t0);
-          osc.stop(t0 + 0.13);
-        });
-
-        if (panic > 0.55 && noiseBuffer) {
-          const noise = ctxAudio.createBufferSource();
-          noise.buffer = noiseBuffer;
-          const filter = ctxAudio.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(220 + panic * 260, now);
-          filter.Q.value = 3.5;
-
-          const nGain = ctxAudio.createGain();
-          nGain.gain.setValueAtTime(0.001, now);
-          nGain.gain.linearRampToValueAtTime((panic - 0.55) * 0.26, now + 0.04);
-          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-
-          noise.connect(filter);
-          filter.connect(nGain);
-          nGain.connect(ctxAudio.destination);
-          noise.start(now);
-          noise.stop(now + 0.23);
-        }
+        playTone(58, 0.11, 'sine', 0.08 + panic * 0.16, 0);
       }
 
       return {
-        ensureContext,
-        toggle,
-        playKeyPickup,
-        playDash,
-        playMonsterRoar,
-        playMonsterLaugh,
-        playBlackHoleFall,
-        playMonsterEating,
-        playElectrocution,
-        playMonsterAwake,
-        updateProximityPanic,
-        playVictoryFireworks
+        ensureContext, toggleMute, cycleMode, getModeLabel,
+        playKeyPickup, playRelicPickup, playPortal, playPulseStun,
+        playDash, playStoryChord, playMonsterRoar, playMonsterAwake,
+        playBlackHoleFall, playMonsterEating, playElectrocution,
+        playVictoryFireworks, playFireworkPop, updateProximityPanic
       };
     })();
 
-    // --- GERADOR DE LABIRINTO COM CHAVES, PISOS ESPECIAIS E ROTA GARANTIDA ---
     function mulberry32(seed) {
       let a = seed >>> 0;
       return function () {
@@ -1229,22 +857,13 @@
     }
 
     function generateMazeLevel(config, levelIndex) {
-      const cols = config.cols;
-      const rows = config.rows;
-      const cellW = WORLD_SIZE / cols;
-      const cellH = WORLD_SIZE / rows;
+      const cols = config.cols, rows = config.rows;
+      const cellW = WORLD_SIZE / cols, cellH = WORLD_SIZE / rows;
       const wallT = config.wallThickness || 16;
       const rng = mulberry32(config.seed + levelIndex * 9973);
 
       const grid = Array.from({ length: rows }, () =>
-        Array.from({ length: cols }, () => ({
-          visited: false,
-          top: true,
-          right: true,
-          bottom: true,
-          left: true,
-          floor: 'normal'
-        }))
+        Array.from({ length: cols }, () => ({ visited: false, top: true, right: true, bottom: true, left: true, floor: 'normal' }))
       );
 
       const startCell = { c: 0, r: rows - 1 };
@@ -1263,8 +882,7 @@
           [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
         }
         for (const d of dirs) {
-          const nc = c + d.dc;
-          const nr = r + d.dr;
+          const nc = c + d.dc, nr = r + d.dr;
           if (nc >= 0 && nc < cols && nr >= 0 && nr < rows && !grid[nr][nc].visited) {
             grid[r][c][d.wall] = false;
             grid[nr][nc][d.opp] = false;
@@ -1279,15 +897,14 @@
       for (let k = 0; k < extraLoops; k++) {
         const rc = 1 + Math.floor(rng() * Math.max(1, cols - 2));
         const rr = 1 + Math.floor(rng() * Math.max(1, rows - 2));
-        const options = [
+        const opts = [
           { dc: 1, dr: 0, wall: 'right', opp: 'left' },
           { dc: 0, dr: -1, wall: 'top', opp: 'bottom' },
           { dc: 0, dr: 1, wall: 'bottom', opp: 'top' },
           { dc: -1, dr: 0, wall: 'left', opp: 'right' }
         ];
-        const pick = options[Math.floor(rng() * options.length)];
-        const nc = rc + pick.dc;
-        const nr = rr + pick.dr;
+        const pick = opts[Math.floor(rng() * opts.length)];
+        const nc = rc + pick.dc, nr = rr + pick.dr;
         if (nc >= 0 && nc < cols && nr >= 0 && nr < rows) {
           grid[rr][rc][pick.wall] = false;
           grid[nr][nc][pick.opp] = false;
@@ -1303,150 +920,105 @@
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const x0 = c * cellW;
-          const y0 = r * cellH;
-          const cell = grid[r][c];
-
-          if (r > 0 && cell.top) {
-            walls.push([x0, y0 - wallT / 2, cellW, wallT]);
-          }
-          if (c < cols - 1 && cell.right) {
-            walls.push([x0 + cellW - wallT / 2, y0, wallT, cellH]);
-          }
+          const x0 = c * cellW, y0 = r * cellH, cell = grid[r][c];
+          if (r > 0 && cell.top) walls.push([x0, y0 - wallT / 2, cellW, wallT]);
+          if (c < cols - 1 && cell.right) walls.push([x0 + cellW - wallT / 2, y0, wallT, cellH]);
         }
       }
 
-      const cellCenter = (c, r) => ({
-        x: (c + 0.5) * cellW,
-        y: (r + 0.5) * cellH
-      });
-
+      const cellCenter = (c, r) => ({ x: (c + 0.5) * cellW, y: (r + 0.5) * cellH });
       const start = cellCenter(startCell.c, startCell.r);
       const exitPos = cellCenter(exitCell.c, exitCell.r);
       const minCellDim = Math.min(cellW, cellH);
       const ballRadius = Math.min(18, Math.max(12, Math.floor(minCellDim * 0.21)));
+      const reserved = new Set([`${startCell.c},${startCell.r}`, `${exitCell.c},${exitCell.r}`]);
 
-      const reservedCells = new Set([`${startCell.c},${startCell.r}`, `${exitCell.c},${exitCell.r}`]);
-
-      const floorTypes = ['ice', 'mud', 'boost'];
-      const specialFloorCount = config.specialFloorsCount ?? 4;
-      for (let f = 0; f < specialFloorCount; f++) {
-        for (let attempt = 0; attempt < 40; attempt++) {
-          const fc = Math.floor(rng() * cols);
-          const fr = Math.floor(rng() * rows);
-          const key = `${fc},${fr}`;
-          if (!reservedCells.has(key) && grid[fr][fc].floor === 'normal') {
-            grid[fr][fc].floor = floorTypes[f % floorTypes.length];
-            break;
+      function pickFreeCell(minDistStart = 2) {
+        for (let i = 0; i < 60; i++) {
+          const c = Math.floor(rng() * cols), r = Math.floor(rng() * rows);
+          const key = `${c},${r}`;
+          if (!reserved.has(key) && Math.hypot(c - startCell.c, r - startCell.r) >= minDistStart) {
+            reserved.add(key);
+            return { c, r, pt: cellCenter(c, r) };
           }
         }
+        return null;
+      }
+
+      const floorTypes = ['ice', 'mud', 'boost'];
+      for (let f = 0; f < (config.specialFloorsCount ?? 4); f++) {
+        const fc = Math.floor(rng() * cols), fr = Math.floor(rng() * rows);
+        const key = `${fc},${fr}`;
+        if (!reserved.has(key) && grid[fr][fc].floor === 'normal') grid[fr][fc].floor = floorTypes[f % floorTypes.length];
       }
 
       const keys = [];
-      const keyCount = config.keysCount ?? 1;
-      for (let k = 0; k < keyCount; k++) {
-        for (let attempt = 0; attempt < 60; attempt++) {
-          const kc = Math.floor(rng() * cols);
-          const kr = Math.floor(rng() * rows);
-          const key = `${kc},${kr}`;
-          const distStart = Math.hypot(kc - startCell.c, kr - startCell.r);
-          if (!reservedCells.has(key) && distStart >= 2) {
-            reservedCells.add(key);
-            const pt = cellCenter(kc, kr);
-            keys.push({
-              x: pt.x,
-              y: pt.y,
-              r: Math.max(11, Math.floor(minCellDim * 0.14)),
-              collected: false
-            });
-            break;
-          }
+      for (let k = 0; k < (config.keysCount ?? 1); k++) {
+        const cell = pickFreeCell(2);
+        if (cell) keys.push({ x: cell.pt.x, y: cell.pt.y, r: Math.max(11, Math.floor(minCellDim * 0.14)), collected: false });
+      }
+
+      const relics = [];
+      for (let rIdx = 0; rIdx < 2; rIdx++) {
+        const cell = pickFreeCell(2);
+        if (cell) relics.push({ x: cell.pt.x, y: cell.pt.y, r: Math.max(10, Math.floor(minCellDim * 0.13)), collected: false });
+      }
+
+      const portals = [];
+      if (levelIndex >= 2) {
+        const a = pickFreeCell(2), b = pickFreeCell(3);
+        if (a && b) {
+          const pr = Math.max(15, Math.floor(minCellDim * 0.2));
+          portals.push({ x: a.pt.x, y: a.pt.y, tx: b.pt.x, ty: b.pt.y, r: pr });
+          portals.push({ x: b.pt.x, y: b.pt.y, tx: a.pt.x, ty: a.pt.y, r: pr });
         }
+      }
+
+      const sanctuaries = [];
+      if (levelIndex >= 3) {
+        const s = pickFreeCell(2);
+        if (s) sanctuaries.push({ x: s.pt.x, y: s.pt.y, r: Math.max(58, Math.floor(minCellDim * 0.85)) });
       }
 
       const blackHoles = [];
-      const bhCount = config.blackHolesCount || 0;
-      for (let b = 0; b < bhCount; b++) {
-        for (let attempt = 0; attempt < 60; attempt++) {
-          const bc = Math.floor(rng() * cols);
-          const br = Math.floor(rng() * rows);
-          const key = `${bc},${br}`;
-          const distStart = Math.hypot(bc - startCell.c, br - startCell.r);
-          const distExit = Math.hypot(bc - exitCell.c, br - exitCell.r);
-          if (!reservedCells.has(key) && distStart >= 2 && distExit >= 1.5) {
-            reservedCells.add(key);
-            const pt = cellCenter(bc, br);
-            blackHoles.push({
-              x: pt.x,
-              y: pt.y,
-              r: Math.max(15, Math.floor(minCellDim * 0.22)),
-              pull: 360 + levelIndex * 24
-            });
-            break;
-          }
-        }
+      for (let b = 0; b < (config.blackHolesCount || 0); b++) {
+        const cell = pickFreeCell(2);
+        if (cell) blackHoles.push({ x: cell.pt.x, y: cell.pt.y, r: Math.max(15, Math.floor(minCellDim * 0.22)), pull: 360 + levelIndex * 24 });
       }
 
       const lasers = [];
-      const laserCount = config.lasersCount || 0;
-      for (let l = 0; l < laserCount; l++) {
-        for (let attempt = 0; attempt < 60; attempt++) {
-          const lc = 1 + Math.floor(rng() * Math.max(1, cols - 2));
-          const lr = 1 + Math.floor(rng() * Math.max(1, rows - 2));
-          const key = `${lc},${lr}`;
-          const distStart = Math.hypot(lc - startCell.c, lr - startCell.r);
-          const distExit = Math.hypot(lc - exitCell.c, lr - exitCell.r);
-          if (!reservedCells.has(key) && distStart >= 2 && distExit >= 1.5) {
-            reservedCells.add(key);
-            const pt = cellCenter(lc, lr);
-            const horizontal = l % 2 === 0;
-            const span = Math.floor(minCellDim * 0.72);
-            lasers.push({
-              x: horizontal ? pt.x - span / 2 : pt.x - 8,
-              y: horizontal ? pt.y - 8 : pt.y - span / 2,
-              w: horizontal ? span : 16,
-              h: horizontal ? 16 : span,
-              period: Math.max(1.5, 2.35 - levelIndex * 0.08),
-              duty: 0.54,
-              offset: l * 0.55
-            });
-            break;
-          }
+      for (let l = 0; l < (config.lasersCount || 0); l++) {
+        const cell = pickFreeCell(2);
+        if (cell) {
+          const horiz = l % 2 === 0, span = Math.floor(minCellDim * 0.72);
+          lasers.push({
+            x: horiz ? cell.pt.x - span / 2 : cell.pt.x - 8,
+            y: horiz ? cell.pt.y - 8 : cell.pt.y - span / 2,
+            w: horiz ? span : 16, h: horiz ? 16 : span,
+            period: Math.max(1.5, 2.35 - levelIndex * 0.08), duty: 0.54, offset: l * 0.55
+          });
         }
       }
 
       return {
-        name: config.name,
-        description: config.description,
-        cols,
-        rows,
-        cellW,
-        cellH,
-        grid,
-        ballRadius,
-        monsterDelay: config.monsterDelay,
-        monsterSpeed: config.monsterSpeed,
-        fogIntensity: config.fogIntensity ?? 0,
-        start,
-        exit: { x: exitPos.x, y: exitPos.y, r: Math.max(22, Math.floor(minCellDim * 0.33)) },
-        walls,
-        keys,
-        blackHoles,
-        lasers
+        name: config.name, description: config.description, cols, rows, cellW, cellH, grid, ballRadius,
+        monsterDelay: config.monsterDelay, monsterSpeed: config.monsterSpeed, fogIntensity: config.fogIntensity ?? 0,
+        start, exit: { x: exitPos.x, y: exitPos.y, r: Math.max(22, Math.floor(minCellDim * 0.33)) },
+        walls, keys, relics, portals, sanctuaries, blackHoles, lasers
       };
     }
 
     const LEVEL_CONFIGS = [
-      { name: 'O Despertar', cols: 8, rows: 8, wallThickness: 18, extraLoops: 2, keysCount: 1, specialFloorsCount: 3, blackHolesCount: 2, lasersCount: 1, monsterDelay: 6, monsterSpeed: 230, fogIntensity: 0, seed: 1101, description: '5 vidas · Apanhe 1 chave para abrir a saída e conquistar o trono!' },
-      { name: 'Corredor de Feixes', cols: 9, rows: 9, wallThickness: 17, extraLoops: 2, keysCount: 1, specialFloorsCount: 4, blackHolesCount: 2, lasersCount: 2, monsterDelay: 7, monsterSpeed: 245, fogIntensity: 0, seed: 1202, description: '5 vidas · Evite as barras de choque e o gelo escorregadio.' },
-      { name: 'Becos e Retornos', cols: 9, rows: 9, wallThickness: 17, extraLoops: 2, keysCount: 2, specialFloorsCount: 5, blackHolesCount: 3, lasersCount: 2, monsterDelay: 7, monsterSpeed: 260, fogIntensity: 0, seed: 1303, description: '5 vidas · 2 chaves para destravar o topo direito.' },
-      { name: 'A Espiral Ascendente', cols: 10, rows: 10, wallThickness: 16, extraLoops: 2, keysCount: 2, specialFloorsCount: 6, blackHolesCount: 3, lasersCount: 3, monsterDelay: 8, monsterSpeed: 270, fogIntensity: 0.15, seed: 1404, description: '5 vidas · Pisos especiais e penumbra leve.' },
-      { name: 'Câmaras em Cadeia', cols: 10, rows: 10, wallThickness: 16, extraLoops: 2, keysCount: 2, specialFloorsCount: 7, blackHolesCount: 4, lasersCount: 3, monsterDelay: 9, monsterSpeed: 280, fogIntensity: 0.25, seed: 1505, description: '5 vidas · Recolha as 2 chaves sem cair nos buracos negros.' },
-      { name: 'Anel Gravitacional', cols: 11, rows: 11, wallThickness: 15, extraLoops: 2, keysCount: 2, specialFloorsCount: 8, blackHolesCount: 4, lasersCount: 4, monsterDelay: 10, monsterSpeed: 290, fogIntensity: 0.35, seed: 1606, description: '5 vidas · Buracos negros intensos e visão reduzida.' },
-      { name: 'Fortaleza Cruzada', cols: 11, rows: 11, wallThickness: 15, extraLoops: 1, keysCount: 3, specialFloorsCount: 9, blackHolesCount: 5, lasersCount: 4, monsterDelay: 10, monsterSpeed: 300, fogIntensity: 0.45, seed: 1707, description: '5 vidas · 3 chaves e poucos atalhos.' },
-      { name: 'Serpente de Plasma', cols: 12, rows: 12, wallThickness: 14, extraLoops: 1, keysCount: 3, specialFloorsCount: 10, blackHolesCount: 5, lasersCount: 5, monsterDelay: 11, monsterSpeed: 310, fogIntensity: 0.55, seed: 1808, description: '5 vidas · Use o Impulso entre as barras de choque.' },
-      { name: 'Labirinto do Abismo', cols: 12, rows: 12, wallThickness: 14, extraLoops: 1, keysCount: 3, specialFloorsCount: 11, blackHolesCount: 6, lasersCount: 5, monsterDelay: 12, monsterSpeed: 320, fogIntensity: 0.65, seed: 1909, description: '5 vidas · Tensão máxima na penumbra.' },
-      { name: 'Horizonte Final', cols: 13, rows: 13, wallThickness: 13, extraLoops: 1, keysCount: 3, specialFloorsCount: 12, blackHolesCount: 6, lasersCount: 6, monsterDelay: 14, monsterSpeed: 335, fogIntensity: 0.72, seed: 2010, description: '5 vidas · 3 chaves e o trono supremo à sua espera!' }
+      { name: 'O Despertar', cols: 8, rows: 8, wallThickness: 18, extraLoops: 2, keysCount: 1, specialFloorsCount: 3, blackHolesCount: 2, lasersCount: 1, monsterDelay: 6, monsterSpeed: 230, fogIntensity: 0, seed: 1101, description: '5 vidas · 1 chave + 2 relíquias bônus.' },
+      { name: 'Corredor de Feixes', cols: 9, rows: 9, wallThickness: 17, extraLoops: 2, keysCount: 1, specialFloorsCount: 4, blackHolesCount: 2, lasersCount: 2, monsterDelay: 7, monsterSpeed: 245, fogIntensity: 0, seed: 1202, description: '5 vidas · Cuidado com as barras de choque.' },
+      { name: 'Becos e Retornos', cols: 9, rows: 9, wallThickness: 17, extraLoops: 2, keysCount: 2, specialFloorsCount: 5, blackHolesCount: 3, lasersCount: 2, monsterDelay: 7, monsterSpeed: 260, fogIntensity: 0, seed: 1303, description: '5 vidas · Estreiam os portais 🌀!' },
+      { name: 'A Espiral Ascendente', cols: 10, rows: 10, wallThickness: 16, extraLoops: 2, keysCount: 2, specialFloorsCount: 6, blackHolesCount: 3, lasersCount: 3, monsterDelay: 8, monsterSpeed: 270, fogIntensity: 0.25, seed: 1404, description: '5 vidas · Santuários ✨ iluminam e freiam o Guardião.' },
+      { name: 'Câmaras em Cadeia', cols: 10, rows: 10, wallThickness: 16, extraLoops: 2, keysCount: 2, specialFloorsCount: 7, blackHolesCount: 4, lasersCount: 3, monsterDelay: 9, monsterSpeed: 280, fogIntensity: 0.35, seed: 1505, description: '5 vidas · Use Pulso (E) para escapar.' },
+      { name: 'Anel Gravitacional', cols: 11, rows: 11, wallThickness: 15, extraLoops: 2, keysCount: 2, specialFloorsCount: 8, blackHolesCount: 4, lasersCount: 4, monsterDelay: 10, monsterSpeed: 290, fogIntensity: 0.45, seed: 1606, description: '5 vidas · Gravidade intensa e portais.' },
+      { name: 'Fortaleza Cruzada', cols: 11, rows: 11, wallThickness: 15, extraLoops: 1, keysCount: 3, specialFloorsCount: 9, blackHolesCount: 5, lasersCount: 4, monsterDelay: 10, monsterSpeed: 300, fogIntensity: 0.52, seed: 1707, description: '5 vidas · 3 chaves e selos antigos.' },
+      { name: 'Serpente de Plasma', cols: 12, rows: 12, wallThickness: 14, extraLoops: 1, keysCount: 3, specialFloorsCount: 10, blackHolesCount: 5, lasersCount: 5, monsterDelay: 11, monsterSpeed: 310, fogIntensity: 0.6, seed: 1808, description: '5 vidas · Impulso + Pulso entre os feixes.' },
+      { name: 'Labirinto do Abismo', cols: 12, rows: 12, wallThickness: 14, extraLoops: 1, keysCount: 3, specialFloorsCount: 11, blackHolesCount: 6, lasersCount: 5, monsterDelay: 12, monsterSpeed: 320, fogIntensity: 0.68, seed: 1909, description: '5 vidas · Penumbra densa antes do final.' },
+      { name: 'Horizonte Final', cols: 13, rows: 13, wallThickness: 13, extraLoops: 1, keysCount: 3, specialFloorsCount: 12, blackHolesCount: 6, lasersCount: 6, monsterDelay: 14, monsterSpeed: 335, fogIntensity: 0.72, seed: 2010, description: '5 vidas · Selo Final: chaves enfraquecem o Guardião!' }
     ];
 
     const LEVELS = LEVEL_CONFIGS.map((cfg, idx) => generateMazeLevel(cfg, idx));
@@ -1456,56 +1028,34 @@
       const sr = Math.max(0, Math.min(lvl.rows - 1, Math.floor(my / lvl.cellH)));
       const gc = Math.max(0, Math.min(lvl.cols - 1, Math.floor(px / lvl.cellW)));
       const gr = Math.max(0, Math.min(lvl.rows - 1, Math.floor(py / lvl.cellH)));
-
-      if (sc === gc && sr === gr) {
-        return { x: px, y: py };
-      }
+      if (sc === gc && sr === gr) return { x: px, y: py };
 
       const visited = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(false));
       const parent = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(null));
       const queue = [{ c: sc, r: sr }];
       visited[sr][sc] = true;
-
       let found = false;
+
       while (queue.length > 0) {
         const cur = queue.shift();
-        if (cur.c === gc && cur.r === gr) {
-          found = true;
-          break;
-        }
+        if (cur.c === gc && cur.r === gr) { found = true; break; }
         const cell = lvl.grid[cur.r][cur.c];
         const neighbors = [];
         if (!cell.top && cur.r > 0) neighbors.push({ c: cur.c, r: cur.r - 1 });
         if (!cell.right && cur.c < lvl.cols - 1) neighbors.push({ c: cur.c + 1, r: cur.r });
         if (!cell.bottom && cur.r < lvl.rows - 1) neighbors.push({ c: cur.c, r: cur.r + 1 });
         if (!cell.left && cur.c > 0) neighbors.push({ c: cur.c - 1, r: cur.r });
-
         for (const nb of neighbors) {
-          if (!visited[nb.r][nb.c]) {
-            visited[nb.r][nb.c] = true;
-            parent[nb.r][nb.c] = cur;
-            queue.push(nb);
-          }
+          if (!visited[nb.r][nb.c]) { visited[nb.r][nb.c] = true; parent[nb.r][nb.c] = cur; queue.push(nb); }
         }
       }
-
-      if (!found) {
-        return { x: px, y: py };
-      }
-
+      if (!found) return { x: px, y: py };
       const path = [];
       let curr = { c: gc, r: gr };
-      while (curr && !(curr.c === sc && curr.r === sr)) {
-        path.push(curr);
-        curr = parent[curr.r][curr.c];
-      }
+      while (curr && !(curr.c === sc && curr.r === sr)) { path.push(curr); curr = parent[curr.r][curr.c]; }
       path.reverse();
-
       const step = path[0] || { c: gc, r: gr };
-      return {
-        x: (step.c + 0.5) * lvl.cellW,
-        y: (step.r + 0.5) * lvl.cellH
-      };
+      return { x: (step.c + 0.5) * lvl.cellW, y: (step.r + 0.5) * lvl.cellH };
     }
 
     function loadProgress() {
@@ -1514,110 +1064,100 @@
         if (data && typeof data === 'object') {
           return {
             unlockedMax: Math.max(0, Math.min(LEVELS.length - 1, Number(data.unlockedMax) || 0)),
-            records: data.records && typeof data.records === 'object' ? data.records : {},
-            medals: data.medals && typeof data.medals === 'object' ? data.medals : {}
+            records: data.records || {},
+            medals: data.medals || {},
+            leaderboards: data.leaderboards || {},
+            achievements: Array.isArray(data.achievements) ? data.achievements : []
           };
         }
       } catch (_) {}
-      return { unlockedMax: 0, records: {}, medals: {} };
+      return { unlockedMax: 0, records: {}, medals: {}, leaderboards: {}, achievements: [] };
     }
 
-    function saveProgressData(progress) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-      } catch (_) {}
+    function saveProgressData(p) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (_) {}
     }
 
-    function recordLevelCompletion(levelIndex, timeSec, falls) {
-      const progress = loadProgress();
-      const prev = progress.records[levelIndex];
+    function unlockAchievement(id, title) {
+      const p = loadProgress();
+      if (!p.achievements.includes(id)) {
+        p.achievements.push(id);
+        saveProgressData(p);
+        renderAchievements();
+        showToast(`Conquista desbloqueada: ${title}!`);
+      }
+    }
+
+    function recordLevelCompletion(levelIndex, finalTime, falls, score, livesRem) {
+      const p = loadProgress();
+      const prev = p.records[levelIndex];
       let isNewBest = false;
-      if (typeof prev !== 'number' || timeSec < prev) {
-        progress.records[levelIndex] = Number(timeSec.toFixed(1));
+      if (typeof prev !== 'number' || finalTime < prev) {
+        p.records[levelIndex] = Number(finalTime.toFixed(1));
         isNewBest = true;
       }
-
       let medal = 'bronze';
-      if (falls === 0 && timeSec <= 18 + levelIndex * 2.2) {
-        medal = 'ouro';
-      } else if (falls === 0) {
-        medal = 'prata';
-      }
+      if (falls === 0 && finalTime <= 18 + levelIndex * 2.2) medal = 'ouro';
+      else if (falls === 0) medal = 'prata';
       const rank = { bronze: 1, prata: 2, ouro: 3 };
-      const oldMedal = progress.medals[levelIndex];
-      if (!oldMedal || rank[medal] > rank[oldMedal]) {
-        progress.medals[levelIndex] = medal;
-      }
+      if (!p.medals[levelIndex] || rank[medal] > rank[p.medals[levelIndex]]) p.medals[levelIndex] = medal;
 
-      if (levelIndex + 1 > progress.unlockedMax && levelIndex + 1 < LEVELS.length) {
-        progress.unlockedMax = levelIndex + 1;
-      }
-      saveProgressData(progress);
-      return { best: progress.records[levelIndex], isNewBest, medal: progress.medals[levelIndex] };
+      const lb = p.leaderboards[levelIndex] || [];
+      lb.push({ time: Number(finalTime.toFixed(1)), score, lives: Math.max(0, livesRem), date: new Date().toLocaleDateString('pt-BR') });
+      lb.sort((a, b) => a.time - b.time);
+      p.leaderboards[levelIndex] = lb.slice(0, 3);
+
+      if (levelIndex + 1 > p.unlockedMax && levelIndex + 1 < LEVELS.length) p.unlockedMax = levelIndex + 1;
+      saveProgressData(p);
+
+      if (falls === 0) unlockAchievement('untouchable', 'Intocável');
+      if (medal === 'ouro') unlockAchievement('speedster', 'Velocista');
+      if (LEVELS[levelIndex].relics.every((r) => r.collected)) unlockAchievement('relic_hunter', 'Caçador');
+      if (levelIndex === LEVELS.length - 1) unlockAchievement('saga_master', 'Mestre da Saga');
+
+      return { best: p.records[levelIndex], isNewBest, medal: p.medals[levelIndex], lb: p.leaderboards[levelIndex] };
+    }
+
+    function renderLeaderboardHtml(levelIndex) {
+      const lb = loadProgress().leaderboards[levelIndex] || [];
+      if (!lb.length) return '<strong>Top 3 da Fase:</strong> ainda sem tempos registrados.';
+      return '<strong>Top 3 da Fase:</strong>' + lb.map((e, i) =>
+        `<div class="lb-row"><span>#${i + 1} · ${e.time.toFixed(1)}s (${e.score} pts)</span><span>❤️ ${e.lives} · ${e.date}</span></div>`
+      ).join('');
+    }
+
+    function renderAchievements() {
+      const unlocked = new Set(loadProgress().achievements);
+      achievementsStrip.innerHTML = '';
+      ACHIEVEMENTS.forEach((a) => {
+        const span = document.createElement('span');
+        span.className = 'ach-badge' + (unlocked.has(a.id) ? ' unlocked' : '');
+        span.title = a.desc;
+        span.textContent = a.label;
+        achievementsStrip.appendChild(span);
+      });
     }
 
     let currentLevelIndex = 0;
-    let gameState = 'idle'; // idle | playing | blackhole_fall | monster_eating | laser_hit | victory_scene | won | gameover
-    let startTime = 0;
-    let elapsedTime = 0;
-    let fallsCount = 0;
-    let livesLeft = INITIAL_LIVES;
-    let lastFrameTime = 0;
-    let toastTimer = null;
-    let sceneTimeout = null;
-    let dashCooldown = 0;
-    let lastCanvasTap = 0;
-    let trail = [];
-    let fireworks = [];
+    let gameState = 'idle';
+    let startTime = 0, elapsedTime = 0, bonusSeconds = 0, score = 0;
+    let fallsCount = 0, livesLeft = INITIAL_LIVES;
+    let lastFrameTime = 0, toastTimer = null, sceneTimeout = null, fireworkTimers = [];
+    let dashCooldown = 0, pulseCooldown = 0, portalCooldown = 0, pulseWaveTimer = 0;
+    let lastCanvasTap = 0, trail = [], fireworks = [];
 
-    const cutscene = {
-      timer: 0,
-      duration: 1.15,
-      angle: 0,
-      ballScale: 1
-    };
-
-    const ball = {
-      x: 95,
-      y: 905,
-      vx: 0,
-      vy: 0,
-      r: 18,
-      visible: false,
-      scale: 1,
-      sinkTarget: null
-    };
-
-    const monster = {
-      x: 95,
-      y: 905,
-      vx: 0,
-      vy: 0,
-      r: 17,
-      active: false,
-      awakeNotified: false,
-      repathTimer: 0,
-      roarTimer: 0,
-      laughCount: 0,
-      targetX: 95,
-      targetY: 905,
-      patrolAngle: 0
-    };
-
-    const tilt = {
-      rawX: 0,
-      rawY: 0,
-      zeroX: 0,
-      zeroY: 0,
-      smoothX: 0,
-      smoothY: 0,
-      invertY: 1,
-      hasSensorData: false,
-      needsRecalibrate: true,
-      listenerAttached: false
-    };
-
+    const cutscene = { timer: 0, duration: 1.3, angle: 0, ballScale: 1, originX: 500, originY: 500 };
+    const ball = { x: 95, y: 905, vx: 0, vy: 0, r: 18, visible: false, scale: 1, sinkTarget: null };
+    const monster = { x: 95, y: 905, vx: 0, vy: 0, r: 17, active: false, awakeNotified: false, stunTimer: 0, repathTimer: 0, roarTimer: 0, laughCount: 0, targetX: 95, targetY: 905, patrolAngle: 0 };
+    const tilt = { rawX: 0, rawY: 0, zeroX: 0, zeroY: 0, smoothX: 0, smoothY: 0, invertY: 1, hasSensorData: false, needsRecalibrate: true, listenerAttached: false };
     const pressed = { left: false, right: false, up: false, down: false };
+
+    function clearSceneTimers() {
+      clearTimeout(sceneTimeout);
+      sceneTimeout = null;
+      for (const id of fireworkTimers) clearTimeout(id);
+      fireworkTimers = [];
+    }
 
     function showToast(msg) {
       statusToast.textContent = msg;
@@ -1626,47 +1166,14 @@
       toastTimer = setTimeout(() => statusToast.classList.remove('show'), 1900);
     }
 
-    function updateLivesHud() {
+    function updateHudStats() {
+      const lvl = LEVELS[currentLevelIndex];
       livesDisplay.textContent = String(Math.max(0, livesLeft));
       livesDisplay.style.color = livesLeft <= 1 ? '#fb7185' : '#f43f5e';
-    }
-
-    function resetKeysAndHud(lvl) {
-      for (const k of lvl.keys) {
-        k.collected = false;
-      }
-      updateKeysHud(lvl);
-    }
-
-    function updateKeysHud(lvl) {
-      const total = lvl.keys.length;
-      const got = lvl.keys.filter((k) => k.collected).length;
-      keysDisplay.textContent = `${got}/${total}`;
-      keysDisplay.style.color = got === total ? '#34d399' : '#38bdf8';
-    }
-
-    function resetMonsterForLevel(lvl) {
-      monster.x = lvl.start.x;
-      monster.y = lvl.start.y;
-      monster.vx = 0;
-      monster.vy = 0;
-      monster.r = Math.max(12, lvl.ballRadius - 1);
-      monster.active = false;
-      monster.awakeNotified = false;
-      monster.repathTimer = 0;
-      monster.roarTimer = 0;
-      monster.laughCount = 0;
-      monster.targetX = lvl.start.x;
-      monster.targetY = lvl.start.y;
-      monster.patrolAngle = 0;
-      hunterDisplay.textContent = `${lvl.monsterDelay || 8}s`;
-    }
-
-    function updateHudStats() {
-      fallsDisplay.textContent = String(fallsCount);
-      updateLivesHud();
-      const { records } = loadProgress();
-      const rec = records[currentLevelIndex];
+      keysDisplay.textContent = `${lvl.keys.filter((k) => k.collected).length}/${lvl.keys.length}`;
+      relicsDisplay.textContent = `${lvl.relics.filter((r) => r.collected).length}/${lvl.relics.length}`;
+      scoreDisplay.textContent = String(score);
+      const rec = loadProgress().records[currentLevelIndex];
       bestDisplay.textContent = typeof rec === 'number' ? `${rec.toFixed(1)}s` : '--.-s';
     }
 
@@ -1676,27 +1183,13 @@
       LEVELS.forEach((lvl, idx) => {
         const b = document.createElement('button');
         b.type = 'button';
-        const isCurrent = idx === currentLevelIndex;
-        const isLocked = idx > unlockedMax;
-        const isCleared = typeof records[idx] === 'number';
-        const medal = medals[idx];
-        const badge = medal === 'ouro' ? '🥇' : medal === 'prata' ? '🥈' : '';
-
-        b.className = 'lvl-btn' +
-          (isCurrent ? ' active' : '') +
-          (!isCurrent && isCleared ? ' cleared' : '') +
-          (isLocked ? ' locked' : '');
-
+        const isCurrent = idx === currentLevelIndex, isLocked = idx > unlockedMax, isCleared = typeof records[idx] === 'number';
+        const badge = medals[idx] === 'ouro' ? '🥇' : medals[idx] === 'prata' ? '🥈' : '';
+        b.className = 'lvl-btn' + (isCurrent ? ' active' : '') + (!isCurrent && isCleared ? ' cleared' : '') + (isLocked ? ' locked' : '');
         b.textContent = isLocked ? '🔒' : `${idx + 1}${badge}`;
-        b.title = isLocked
-          ? `Fase ${idx + 1} bloqueada — vença a fase ${idx} primeiro`
-          : `Fase ${idx + 1}: ${lvl.name}${medal ? ` (Medalha: ${medal})` : ''}`;
-
+        b.title = isLocked ? `Fase ${idx + 1} bloqueada` : `Fase ${idx + 1}: ${lvl.name}`;
         b.addEventListener('click', () => {
-          if (isLocked) {
-            showToast(`Vença a Fase ${unlockedMax + 1} para desbloquear!`);
-            return;
-          }
+          if (isLocked) { showToast(`Vença a Fase ${unlockedMax + 1} para desbloquear!`); return; }
           audioCtx.ensureContext();
           loadLevel(idx, true);
         });
@@ -1704,203 +1197,153 @@
       });
     }
 
+    function resetLevelItems(lvl) {
+      for (const k of lvl.keys) k.collected = false;
+      for (const r of lvl.relics) r.collected = false;
+    }
+
+    function resetMonsterForLevel(lvl) {
+      monster.x = lvl.start.x; monster.y = lvl.start.y;
+      monster.vx = 0; monster.vy = 0;
+      monster.r = Math.max(12, lvl.ballRadius - 1);
+      monster.active = false; monster.awakeNotified = false; monster.stunTimer = 0;
+      monster.repathTimer = 0; monster.roarTimer = 0; monster.laughCount = 0;
+      monster.targetX = lvl.start.x; monster.targetY = lvl.start.y; monster.patrolAngle = 0;
+      hunterDisplay.textContent = `${lvl.monsterDelay || 8}s`;
+    }
+
     function loadLevel(index, showStart = true) {
-      clearTimeout(sceneTimeout);
+      clearSceneTimers();
       const { unlockedMax } = loadProgress();
-      const safeIndex = Math.max(0, Math.min(unlockedMax, index));
-      currentLevelIndex = safeIndex;
+      currentLevelIndex = Math.max(0, Math.min(unlockedMax, index));
       const lvl = LEVELS[currentLevelIndex];
 
-      livesLeft = INITIAL_LIVES;
-      ball.x = lvl.start.x;
-      ball.y = lvl.start.y;
-      ball.vx = 0;
-      ball.vy = 0;
-      ball.r = lvl.ballRadius;
-      ball.scale = 1;
-      ball.sinkTarget = null;
-      trail = [];
-      fireworks = [];
-      dashCooldown = 0;
-      dashBtn.disabled = false;
-      dashBtn.textContent = 'Impulso';
+      livesLeft = INITIAL_LIVES; fallsCount = 0; bonusSeconds = 0; score = 0;
+      ball.x = lvl.start.x; ball.y = lvl.start.y; ball.vx = 0; ball.vy = 0; ball.r = lvl.ballRadius; ball.scale = 1;
+      trail = []; fireworks = [];
+      dashCooldown = 0; pulseCooldown = 0; portalCooldown = 0; pulseWaveTimer = 0;
+      dashBtn.disabled = false; dashBtn.textContent = 'Impulso';
+      pulseBtn.disabled = false; pulseBtn.textContent = 'Pulso';
 
-      resetKeysAndHud(lvl);
+      resetLevelItems(lvl);
       resetMonsterForLevel(lvl);
 
       elapsedTime = 0;
-      fallsCount = 0;
       timerDisplay.textContent = '00.0s';
       levelSubtitle.textContent = `Fase ${currentLevelIndex + 1} de ${LEVELS.length} · ${lvl.name}`;
       overlayTitle.textContent = `Fase ${currentLevelIndex + 1}: ${lvl.name}`;
       overlayDesc.textContent = lvl.description;
+      startLeaderboard.innerHTML = renderLeaderboardHtml(currentLevelIndex);
 
       updateHudStats();
       renderLevelPills();
+      renderAchievements();
       winOverlay.classList.add('hidden');
       gameOverOverlay.classList.add('hidden');
 
-      if (showStart) {
-        gameState = 'idle';
-        ball.visible = false;
-        startOverlay.classList.remove('hidden');
-      } else {
-        beginPlay(true);
-      }
+      if (showStart) { gameState = 'idle'; ball.visible = false; startOverlay.classList.remove('hidden'); }
+      else beginPlay(true);
     }
 
     function triggerDash() {
       if (gameState !== 'playing' || dashCooldown > 0) return;
-
-      let dirX = ball.vx;
-      let dirY = ball.vy;
+      let dirX = ball.vx, dirY = ball.vy;
       if (Math.hypot(dirX, dirY) < 25) {
-        if (pressed.left) dirX -= 1;
-        if (pressed.right) dirX += 1;
-        if (pressed.up) dirY -= 1;
-        if (pressed.down) dirY += 1;
+        if (pressed.left) dirX -= 1; if (pressed.right) dirX += 1;
+        if (pressed.up) dirY -= 1; if (pressed.down) dirY += 1;
       }
       if (Math.hypot(dirX, dirY) < 0.1) {
         const lvl = LEVELS[currentLevelIndex];
-        dirX = lvl.exit.x - ball.x;
-        dirY = lvl.exit.y - ball.y;
+        dirX = lvl.exit.x - ball.x; dirY = lvl.exit.y - ball.y;
       }
       const len = Math.hypot(dirX, dirY) || 1;
-      const boostSpeed = 540;
-      ball.vx += (dirX / len) * boostSpeed;
-      ball.vy += (dirY / len) * boostSpeed;
+      ball.vx += (dirX / len) * 540; ball.vy += (dirY / len) * 540;
+      dashCooldown = DASH_COOLDOWN; dashBtn.disabled = true;
+      audioCtx.playDash(); hapticFeedback.dashPulse();
+    }
 
-      dashCooldown = DASH_COOLDOWN;
-      dashBtn.disabled = true;
-      audioCtx.playDash();
-      hapticFeedback.dashPulse();
-      showToast('Impulso ativado!');
+    function triggerPulse() {
+      if (gameState !== 'playing' || pulseCooldown > 0) return;
+      pulseCooldown = PULSE_COOLDOWN; pulseBtn.disabled = true; pulseWaveTimer = 0.65;
+      monster.stunTimer = PULSE_STUN_DURATION;
+      const dx = monster.x - ball.x, dy = monster.y - ball.y, dist = Math.hypot(dx, dy);
+      if (dist < 320 && dist > 1) {
+        monster.x += (dx / dist) * 95;
+        monster.y += (dy / dist) * 95;
+      }
+      audioCtx.playPulseStun(); hapticFeedback.pulseStun();
+      unlockAchievement('tamer', 'Domador');
+      showToast('Guardião atordoado por 1,8s!');
     }
 
     function mapOrientationAxes(beta, gamma) {
-      const screenAngle = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
-        ? window.screen.orientation.angle
-        : (typeof window.orientation === 'number' ? window.orientation : 0);
-
-      if (screenAngle === 90) return { x: beta, y: -gamma };
-      if (screenAngle === -90 || screenAngle === 270) return { x: -beta, y: gamma };
-      if (screenAngle === 180) return { x: -gamma, y: -beta };
+      const a = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
+        ? window.screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 0);
+      if (a === 90) return { x: beta, y: -gamma };
+      if (a === -90 || a === 270) return { x: -beta, y: gamma };
+      if (a === 180) return { x: -gamma, y: -beta };
       return { x: gamma, y: beta };
     }
 
     function onOrientation(e) {
       if (e.beta === null || e.gamma === null) return;
-      const mapped = mapOrientationAxes(e.beta, e.gamma);
-      tilt.rawX = mapped.x;
-      tilt.rawY = mapped.y;
-
+      const m = mapOrientationAxes(e.beta, e.gamma);
+      tilt.rawX = m.x; tilt.rawY = m.y;
       if (!tilt.hasSensorData || tilt.needsRecalibrate) {
-        tilt.zeroX = tilt.rawX;
-        tilt.zeroY = tilt.rawY;
-        tilt.smoothX = 0;
-        tilt.smoothY = 0;
-        tilt.hasSensorData = true;
-        tilt.needsRecalibrate = false;
+        tilt.zeroX = tilt.rawX; tilt.zeroY = tilt.rawY; tilt.smoothX = 0; tilt.smoothY = 0;
+        tilt.hasSensorData = true; tilt.needsRecalibrate = false;
         sensorStatus.textContent = 'Sensor ativo · centro calibrado';
       }
     }
 
     function calibrateCenter(announce = true) {
       if (tilt.hasSensorData) {
-        tilt.zeroX = tilt.rawX;
-        tilt.zeroY = tilt.rawY;
-        tilt.smoothX = 0;
-        tilt.smoothY = 0;
+        tilt.zeroX = tilt.rawX; tilt.zeroY = tilt.rawY; tilt.smoothX = 0; tilt.smoothY = 0;
         updateBubbleUI(0, 0);
-        if (announce) showToast('Posição atual definida como centro!');
+        if (announce) showToast('Centro calibrado!');
       } else {
         tilt.needsRecalibrate = true;
-        if (announce) {
-          showToast(window.isSecureContext ? 'Incline o celular para calibrar' : 'Use HTTPS para sensores no celular');
-        }
+        if (announce) showToast('Incline o celular para calibrar');
       }
     }
 
     async function requestSensorIfNeeded() {
-      if (!window.isSecureContext) {
-        sensorStatus.textContent = 'Aviso: abra via HTTPS para sensor do celular';
-      }
-
-      if (
-        typeof DeviceOrientationEvent !== 'undefined' &&
-        typeof DeviceOrientationEvent.requestPermission === 'function'
-      ) {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         try {
           const res = await DeviceOrientationEvent.requestPermission();
-          if (res === 'granted') {
-            if (!tilt.listenerAttached) {
-              window.addEventListener('deviceorientation', onOrientation, true);
-              tilt.listenerAttached = true;
-            }
-            tilt.needsRecalibrate = true;
-            sensorStatus.textContent = 'Sensor autorizado · calibre ao segurar';
-          } else {
-            sensorStatus.textContent = 'Permissão de movimento negada no aparelho';
+          if (res === 'granted' && !tilt.listenerAttached) {
+            window.addEventListener('deviceorientation', onOrientation, true); tilt.listenerAttached = true;
           }
-        } catch (_) {
-          sensorStatus.textContent = 'Não foi possível ativar o sensor';
-        }
-      } else if ('DeviceOrientationEvent' in window) {
-        if (!tilt.listenerAttached) {
-          window.addEventListener('deviceorientation', onOrientation, true);
-          tilt.listenerAttached = true;
-        }
-        tilt.needsRecalibrate = true;
-      } else {
-        sensorStatus.textContent = 'Navegador sem suporte a sensor de inclinação';
+        } catch (_) {}
+      } else if ('DeviceOrientationEvent' in window && !tilt.listenerAttached) {
+        window.addEventListener('deviceorientation', onOrientation, true); tilt.listenerAttached = true;
       }
     }
 
     async function beginPlay(resetLives = true) {
-      clearTimeout(sceneTimeout);
+      clearSceneTimers();
       audioCtx.ensureContext();
       await requestSensorIfNeeded();
       tilt.needsRecalibrate = true;
       if (tilt.hasSensorData) calibrateCenter(false);
 
       const lvl = LEVELS[currentLevelIndex];
-      if (resetLives) {
-        livesLeft = INITIAL_LIVES;
-        fallsCount = 0;
-        resetKeysAndHud(lvl);
-      }
+      if (resetLives) { livesLeft = INITIAL_LIVES; fallsCount = 0; bonusSeconds = 0; score = 0; resetLevelItems(lvl); }
       updateHudStats();
 
-      ball.x = lvl.start.x;
-      ball.y = lvl.start.y;
-      ball.vx = 0;
-      ball.vy = 0;
-      ball.r = lvl.ballRadius;
-      ball.scale = 1;
-      ball.sinkTarget = null;
-      ball.visible = true;
-      trail = [];
-      fireworks = [];
-      dashCooldown = 0;
-      dashBtn.disabled = false;
-      dashBtn.textContent = 'Impulso';
-
+      ball.x = lvl.start.x; ball.y = lvl.start.y; ball.vx = 0; ball.vy = 0; ball.r = lvl.ballRadius; ball.scale = 1;
+      ball.visible = true; trail = []; fireworks = [];
+      dashCooldown = 0; pulseCooldown = 0; portalCooldown = 0;
+      dashBtn.disabled = false; pulseBtn.disabled = false;
       resetMonsterForLevel(lvl);
 
-      startOverlay.classList.add('hidden');
-      gameOverOverlay.classList.add('hidden');
-      winOverlay.classList.add('hidden');
-
-      startTime = performance.now();
-      elapsedTime = 0;
-      gameState = 'playing';
+      startOverlay.classList.add('hidden'); gameOverOverlay.classList.add('hidden'); winOverlay.classList.add('hidden');
+      startTime = performance.now(); elapsedTime = 0; gameState = 'playing';
       canvas.focus({ preventScroll: true });
     }
 
-    function updateBubbleUI(normX, normY) {
-      const px = Math.max(-8.5, Math.min(8.5, normX * 8.5));
-      const py = Math.max(-8.5, Math.min(8.5, normY * 8.5));
-      bubbleDot.style.transform = `translate(calc(-50% + ${px}px), calc(-50% + ${py}px))`;
+    function updateBubbleUI(nx, ny) {
+      bubbleDot.style.transform = `translate(calc(-50% + ${Math.max(-8.5, Math.min(8.5, nx * 8.5))}px), calc(-50% + ${Math.max(-8.5, Math.min(8.5, ny * 8.5))}px))`;
     }
 
     function getCurrentFloor(lvl, x, y) {
@@ -1910,67 +1353,35 @@
     }
 
     function getAcceleration(dt) {
-      let ax = 0;
-      let ay = 0;
+      let ax = 0, ay = 0;
       const sens = parseFloat(sensitivityRange.value) || 1.0;
-
       if (tilt.hasSensorData) {
-        const targetX = tilt.rawX - tilt.zeroX;
-        const targetY = (tilt.rawY - tilt.zeroY) * tilt.invertY;
-
-        const smoothFactor = 1 - Math.exp(-18 * dt);
-        tilt.smoothX += (targetX - tilt.smoothX) * smoothFactor;
-        tilt.smoothY += (targetY - tilt.smoothY) * smoothFactor;
-
-        const deadZone = 2.0;
-        const effectiveX = Math.abs(tilt.smoothX) < deadZone ? 0 : tilt.smoothX - Math.sign(tilt.smoothX) * deadZone;
-        const effectiveY = Math.abs(tilt.smoothY) < deadZone ? 0 : tilt.smoothY - Math.sign(tilt.smoothY) * deadZone;
-
-        const maxAngle = 26;
-        const normX = Math.max(-1, Math.min(1, effectiveX / maxAngle));
-        const normY = Math.max(-1, Math.min(1, effectiveY / maxAngle));
-
-        const curvedX = Math.sign(normX) * Math.pow(Math.abs(normX), 1.25);
-        const curvedY = Math.sign(normY) * Math.pow(Math.abs(normY), 1.25);
-
-        ax += curvedX * 1650 * sens;
-        ay += curvedY * 1650 * sens;
-
-        updateBubbleUI(normX, normY);
+        const tx = tilt.rawX - tilt.zeroX, ty = (tilt.rawY - tilt.zeroY) * tilt.invertY;
+        const sf = 1 - Math.exp(-18 * dt);
+        tilt.smoothX += (tx - tilt.smoothX) * sf; tilt.smoothY += (ty - tilt.smoothY) * sf;
+        const dz = 2.0;
+        const ex = Math.abs(tilt.smoothX) < dz ? 0 : tilt.smoothX - Math.sign(tilt.smoothX) * dz;
+        const ey = Math.abs(tilt.smoothY) < dz ? 0 : tilt.smoothY - Math.sign(tilt.smoothY) * dz;
+        const nx = Math.max(-1, Math.min(1, ex / 26)), ny = Math.max(-1, Math.min(1, ey / 26));
+        ax += Math.sign(nx) * Math.pow(Math.abs(nx), 1.25) * 1650 * sens;
+        ay += Math.sign(ny) * Math.pow(Math.abs(ny), 1.25) * 1650 * sens;
+        updateBubbleUI(nx, ny);
       }
-
-      const keyForce = 1550 * sens;
-      if (pressed.left) ax -= keyForce;
-      if (pressed.right) ax += keyForce;
-      if (pressed.up) ay -= keyForce;
-      if (pressed.down) ay += keyForce;
-
+      const kf = 1550 * sens;
+      if (pressed.left) ax -= kf; if (pressed.right) ax += kf; if (pressed.up) ay -= kf; if (pressed.down) ay += kf;
       return { ax, ay };
     }
 
     function collideCircleRect(circle, rx, ry, rw, rh, withHaptic = false) {
-      const cx = Math.max(rx, Math.min(circle.x, rx + rw));
-      const cy = Math.max(ry, Math.min(circle.y, ry + rh));
-      const dx = circle.x - cx;
-      const dy = circle.y - cy;
-      const d2 = dx * dx + dy * dy;
-
+      const cx = Math.max(rx, Math.min(circle.x, rx + rw)), cy = Math.max(ry, Math.min(circle.y, ry + rh));
+      const dx = circle.x - cx, dy = circle.y - cy, d2 = dx * dx + dy * dy;
       if (d2 < circle.r * circle.r) {
-        const d = Math.sqrt(d2) || 0.001;
-        const overlap = circle.r - d;
-        const nx = dx / d;
-        const ny = dy / d;
-
-        circle.x += nx * overlap;
-        circle.y += ny * overlap;
-
+        const d = Math.sqrt(d2) || 0.001, nx = dx / d, ny = dy / d;
+        circle.x += nx * (circle.r - d); circle.y += ny * (circle.r - d);
         const dot = circle.vx * nx + circle.vy * ny;
         if (dot < 0) {
-          circle.vx -= 1.28 * dot * nx;
-          circle.vy -= 1.28 * dot * ny;
-          if (withHaptic && Math.abs(dot) > 100) {
-            hapticFeedback.wallHit(Math.min(1.5, Math.abs(dot) / 300));
-          }
+          circle.vx -= 1.28 * dot * nx; circle.vy -= 1.28 * dot * ny;
+          if (withHaptic && Math.abs(dot) > 100) hapticFeedback.wallHit(Math.min(1.5, Math.abs(dot) / 300));
         }
       }
     }
@@ -1982,224 +1393,151 @@
 
     function handleFail(type, msg, targetPos = null) {
       if (gameState !== 'playing') return;
-
-      fallsCount += 1;
-      livesLeft -= 1;
-      updateHudStats();
-      ball.sinkTarget = targetPos ? { x: targetPos.x, y: targetPos.y } : { x: ball.x, y: ball.y };
-      cutscene.timer = 0;
-      cutscene.angle = 0;
-      cutscene.ballScale = 1;
-
-      if (type === 'blackhole') {
-        gameState = 'blackhole_fall';
-        cutscene.duration = 1.15;
-        audioCtx.playBlackHoleFall();
-        hapticFeedback.blackHole();
-      } else if (type === 'monster') {
-        gameState = 'monster_eating';
-        cutscene.duration = 1.35;
-        audioCtx.playMonsterEating();
-        hapticFeedback.monsterCatch();
-      } else {
-        gameState = 'laser_hit';
-        cutscene.duration = 1.15;
-        audioCtx.playElectrocution();
-        hapticFeedback.shock();
-      }
-
-      showToast(`${msg} (${Math.max(0, livesLeft)} vida${livesLeft === 1 ? '' : 's'} restante${livesLeft === 1 ? '' : 's'})`);
+      clearSceneTimers();
+      fallsCount += 1; livesLeft -= 1; score = Math.max(0, score - 50); updateHudStats();
+      ball.sinkTarget = targetPos || { x: ball.x, y: ball.y };
+      cutscene.originX = ball.x;
+      cutscene.originY = ball.y;
+      cutscene.timer = 0; cutscene.angle = 0; cutscene.ballScale = 1;
+      if (type === 'blackhole') { gameState = 'blackhole_fall'; cutscene.duration = 1.35; audioCtx.playBlackHoleFall(); hapticFeedback.blackHole(); }
+      else if (type === 'monster') { gameState = 'monster_eating'; cutscene.duration = 1.35; audioCtx.playMonsterEating(); hapticFeedback.monsterCatch(); }
+      else { gameState = 'laser_hit'; cutscene.duration = 1.25; audioCtx.playElectrocution(); hapticFeedback.shock(); }
+      showToast(`${msg} (${Math.max(0, livesLeft)} vidas)`);
 
       sceneTimeout = setTimeout(() => {
         if (livesLeft <= 0) {
-          gameState = 'gameover';
-          ball.visible = false;
-          gameOverStatsText.textContent = `Você perdeu todas as 5 vidas na Fase ${currentLevelIndex + 1} (${LEVELS[currentLevelIndex].name}).`;
-          gameOverOverlay.classList.remove('hidden');
-          return;
+          gameState = 'gameover'; ball.visible = false;
+          gameOverStatsText.textContent = `Fim das 5 vidas na Fase ${currentLevelIndex + 1} (${LEVELS[currentLevelIndex].name}).`;
+          gameOverOverlay.classList.remove('hidden'); return;
         }
-
         const lvl = LEVELS[currentLevelIndex];
-        ball.x = lvl.start.x;
-        ball.y = lvl.start.y;
-        ball.vx = 0;
-        ball.vy = 0;
-        ball.scale = 1;
-        ball.sinkTarget = null;
-        trail = [];
-
-        startTime = performance.now();
-        elapsedTime = 0;
-        resetMonsterForLevel(lvl);
-        gameState = 'playing';
+        ball.x = lvl.start.x; ball.y = lvl.start.y; ball.vx = 0; ball.vy = 0; ball.scale = 1; trail = [];
+        startTime = performance.now(); elapsedTime = 0; resetMonsterForLevel(lvl); gameState = 'playing';
       }, Math.round(cutscene.duration * 1000));
     }
 
     function spawnFireworkBurst(x, y, hue) {
-      const count = 34;
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      audioCtx.playFireworkPop(0, 0.9);
+      for (let i = 0; i < 36; i++) {
+        const ang = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.25;
         const speed = 110 + Math.random() * 210;
-        fireworks.push({
-          x,
-          y,
-          vx: Math.cos(ang) * speed,
-          vy: Math.sin(ang) * speed,
-          alpha: 1,
-          hue: (hue + (Math.random() - 0.5) * 35 + 360) % 360,
-          size: 3 + Math.random() * 3
-        });
+        fireworks.push({ x, y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, alpha: 1, hue: (hue + (Math.random() - 0.5) * 35 + 360) % 360, size: 3 + Math.random() * 3 });
       }
     }
 
+    function startStorySequence() {
+      if (gameState !== 'playing' && gameState !== 'won') return;
+      clearSceneTimers();
+      winOverlay.classList.add('hidden');
+      const isFinale = currentLevelIndex === LEVELS.length - 1;
+      gameState = 'story_scene'; cutscene.timer = 0; cutscene.duration = isFinale ? 8.6 : 6.8;
+      audioCtx.playStoryChord(isFinale);
+      sceneTimeout = setTimeout(() => startVictorySequence(), Math.round(cutscene.duration * 1000));
+    }
+
     function startVictorySequence() {
-      if (gameState !== 'playing') return;
-      gameState = 'victory_scene';
-      cutscene.timer = 0;
-      cutscene.duration = 2.4;
-      fireworks = [];
-
-      audioCtx.playVictoryFireworks();
-      hapticFeedback.win();
-
-      // Fogos escalonados
-      setTimeout(() => { if (gameState === 'victory_scene') spawnFireworkBurst(240, 210, 45); }, 620);
-      setTimeout(() => { if (gameState === 'victory_scene') spawnFireworkBurst(760, 190, 150); }, 1020);
-      setTimeout(() => { if (gameState === 'victory_scene') spawnFireworkBurst(330, 150, 200); }, 1420);
-      setTimeout(() => { if (gameState === 'victory_scene') spawnFireworkBurst(690, 230, 330); }, 1820);
-
-      sceneTimeout = setTimeout(() => {
-        finalizeWinOverlay();
-      }, Math.round(cutscene.duration * 1000));
+      clearSceneTimers();
+      const isFinale = currentLevelIndex === LEVELS.length - 1;
+      gameState = 'victory_scene'; cutscene.timer = 0; cutscene.duration = isFinale ? 3.2 : 2.4; fireworks = [];
+      audioCtx.playVictoryFireworks(isFinale);
+      if (isFinale) hapticFeedback.finale(); else hapticFeedback.win();
+      const bursts = isFinale
+        ? [[200, 190, 45], [800, 180, 150], [320, 130, 200], [680, 210, 330], [500, 160, 50], [260, 290, 280]]
+        : [[240, 210, 45], [760, 190, 150], [330, 150, 200], [690, 230, 330]];
+      bursts.forEach((b, idx) => {
+        fireworkTimers.push(setTimeout(() => { if (gameState === 'victory_scene') spawnFireworkBurst(b[0], b[1], b[2]); }, 550 + idx * 360));
+      });
+      sceneTimeout = setTimeout(() => finalizeWinOverlay(), Math.round(cutscene.duration * 1000));
     }
 
     function finalizeWinOverlay() {
+      clearSceneTimers();
       gameState = 'won';
-
-      const { best, isNewBest, medal } = recordLevelCompletion(currentLevelIndex, elapsedTime, fallsCount);
-      updateHudStats();
-      renderLevelPills();
-
+      const finalTime = Math.max(0.5, elapsedTime - bonusSeconds);
+      const { best, isNewBest, medal } = recordLevelCompletion(currentLevelIndex, finalTime, fallsCount, score, livesLeft);
+      updateHudStats(); renderLevelPills();
       const isLast = currentLevelIndex === LEVELS.length - 1;
-      winTitle.textContent = isLast
-        ? 'Parabéns! Todas as 10 fases concluídas!'
-        : `Fase ${currentLevelIndex + 1} Concluída!`;
-
-      const medalText = medal === 'ouro' ? ' · Medalha OURO 🥇' : medal === 'prata' ? ' · Medalha PRATA 🥈' : ' · Medalha BRONZE';
-      const bestTag = isNewBest ? ' · NOVO RECORDE!' : ` · Recorde: ${best.toFixed(1)}s`;
-      const unlockTag = !isLast ? ` · Fase ${currentLevelIndex + 2} desbloqueada!` : '';
-      winStatsText.textContent = `Tempo: ${elapsedTime.toFixed(1)}s · Quedas: ${fallsCount}${medalText}${bestTag}${unlockTag}`;
-
-      nextLevelBtn.textContent = isLast
-        ? 'Voltar à Fase 1 ↻'
-        : `Ir para Fase ${currentLevelIndex + 2} →`;
+      winTitle.textContent = isLast ? '👑 A Saga Foi Concluída! Glória Eterna!' : `Fase ${currentLevelIndex + 1} Concluída!`;
+      winStatsText.textContent = `Tempo: ${finalTime.toFixed(1)}s (-${bonusSeconds.toFixed(1)}s bônus) · Pts: ${score} · ${medal.toUpperCase()}${isNewBest ? ' · NOVO RECORDE!' : ` · Rec: ${best.toFixed(1)}s`}`;
+      winLeaderboard.innerHTML = renderLeaderboardHtml(currentLevelIndex);
+      nextLevelBtn.textContent = isLast ? 'Rejogar a Saga ↻' : `Ir para Fase ${currentLevelIndex + 2} →`;
       winOverlay.classList.remove('hidden');
     }
 
     function updateMonster(dt, lvl) {
+      if (monster.stunTimer > 0) {
+        monster.stunTimer = Math.max(0, monster.stunTimer - dt);
+        hunterDisplay.textContent = `ATORD. ${monster.stunTimer.toFixed(1)}s`;
+        return;
+      }
       const delay = lvl.monsterDelay || 8;
-      const remaining = Math.max(0, delay - elapsedTime);
-
-      if (remaining > 0) {
-        hunterDisplay.textContent = `${Math.ceil(remaining)}s`;
+      const rem = Math.max(0, delay - elapsedTime);
+      if (rem > 0) {
+        hunterDisplay.textContent = `${Math.ceil(rem)}s`;
         monster.patrolAngle += dt * 2.2;
-        const rad = Math.min(18, lvl.cellW * 0.16);
-        monster.x = lvl.start.x + Math.cos(monster.patrolAngle) * rad;
-        monster.y = lvl.start.y + Math.sin(monster.patrolAngle) * rad;
+        monster.x = lvl.start.x + Math.cos(monster.patrolAngle) * 14;
+        monster.y = lvl.start.y + Math.sin(monster.patrolAngle) * 14;
         return;
       }
 
-      hunterDisplay.textContent = 'ATIVO!';
+      const allKeys = lvl.keys.every((k) => k.collected);
+      const isFinaleBossWeak = currentLevelIndex === LEVELS.length - 1 && allKeys;
+      hunterDisplay.textContent = isFinaleBossWeak ? 'SELADO!' : 'ATIVO!';
+
       if (!monster.active) {
-        monster.active = true;
-        monster.roarTimer = ROAR_INTERVAL;
-        if (!monster.awakeNotified) {
-          monster.awakeNotified = true;
-          audioCtx.playMonsterAwake();
-          showToast('O Guardião acordou!');
-        }
+        monster.active = true; monster.roarTimer = ROAR_INTERVAL;
+        if (!monster.awakeNotified) { monster.awakeNotified = true; audioCtx.playMonsterAwake(); showToast('O Guardião acordou!'); }
       }
 
       const distToBall = Math.hypot(ball.x - monster.x, ball.y - monster.y);
-
       monster.roarTimer -= dt;
       if (monster.roarTimer <= 0) {
         monster.roarTimer = ROAR_INTERVAL;
-        monster.laughCount += 1;
-        audioCtx.playMonsterRoar(distToBall);
-        hapticFeedback.roarPulse();
+        audioCtx.playMonsterRoar(); hapticFeedback.roarPulse();
+      }
 
-        if (monster.laughCount % 2 === 0 || distToBall < 240) {
-          setTimeout(() => {
-            if (gameState === 'playing') {
-              audioCtx.playMonsterLaugh(distToBall < 240 ? 1.15 : 0.85);
-            }
-          }, 520);
-        }
+      let speedMult = distToBall < 230 ? 1.18 : 1.0;
+      if (isFinaleBossWeak) speedMult *= 0.55;
+      for (const s of lvl.sanctuaries) {
+        if (Math.hypot(monster.x - s.x, monster.y - s.y) < s.r) speedMult *= 0.5;
       }
 
       monster.repathTimer -= dt;
       if (monster.repathTimer <= 0) {
         monster.repathTimer = 0.14;
         const wp = getNextWaypointTowardsPlayer(lvl, monster.x, monster.y, ball.x, ball.y);
-        monster.targetX = wp.x;
-        monster.targetY = wp.y;
+        monster.targetX = wp.x; monster.targetY = wp.y;
       }
 
-      const frenzyBoost = distToBall < 230 ? 1.18 : 1.0;
-
-      const dx = monster.targetX - monster.x;
-      const dy = monster.targetY - monster.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 1) {
-        const speed = (lvl.monsterSpeed || 270) * frenzyBoost;
-        monster.x += (dx / dist) * speed * dt;
-        monster.y += (dy / dist) * speed * dt;
+      const dx = monster.targetX - monster.x, dy = monster.targetY - monster.y, d = Math.hypot(dx, dy);
+      if (d > 1) {
+        const spd = (lvl.monsterSpeed || 270) * speedMult;
+        monster.x += (dx / d) * spd * dt; monster.y += (dy / d) * spd * dt;
       }
-
-      for (const w of lvl.walls) {
-        collideCircleRect(monster, w[0], w[1], w[2], w[3], false);
-      }
-
+      for (const w of lvl.walls) collideCircleRect(monster, w[0], w[1], w[2], w[3], false);
       audioCtx.updateProximityPanic(dt, distToBall);
-
-      if (distToBall < (ball.r + monster.r) * 0.86) {
+      if (!isFinaleBossWeak && distToBall < (ball.r + monster.r) * 0.86) {
         handleFail('monster', 'Apanhado pelo Guardião!', { x: monster.x, y: monster.y });
       }
     }
 
     function update(dt, nowSec) {
-      if (dashCooldown > 0) {
-        dashCooldown = Math.max(0, dashCooldown - dt);
-        if (dashCooldown === 0) {
-          dashBtn.disabled = false;
-          dashBtn.textContent = 'Impulso';
-        } else {
-          dashBtn.textContent = `${dashCooldown.toFixed(1)}s`;
-        }
-      }
+      if (dashCooldown > 0) { dashCooldown = Math.max(0, dashCooldown - dt); dashBtn.disabled = dashCooldown > 0; dashBtn.textContent = dashCooldown > 0 ? `${dashCooldown.toFixed(1)}s` : 'Impulso'; }
+      if (pulseCooldown > 0) { pulseCooldown = Math.max(0, pulseCooldown - dt); pulseBtn.disabled = pulseCooldown > 0; pulseBtn.textContent = pulseCooldown > 0 ? `${pulseCooldown.toFixed(1)}s` : 'Pulso'; }
+      if (portalCooldown > 0) portalCooldown = Math.max(0, portalCooldown - dt);
+      if (pulseWaveTimer > 0) pulseWaveTimer = Math.max(0, pulseWaveTimer - dt);
 
-      if (gameState === 'blackhole_fall' || gameState === 'monster_eating' || gameState === 'laser_hit') {
-        cutscene.timer += dt;
-        const p = Math.min(1, cutscene.timer / cutscene.duration);
-        cutscene.angle += dt * 11;
-        cutscene.ballScale = Math.max(0.08, 1 - p * 0.88);
-        return;
+      if (gameState === 'blackhole_fall' || gameState === 'monster_eating' || gameState === 'laser_hit' || gameState === 'story_scene') {
+        cutscene.timer += dt; return;
       }
-
       if (gameState === 'victory_scene') {
         cutscene.timer += dt;
         for (let i = fireworks.length - 1; i >= 0; i--) {
-          const fw = fireworks[i];
-          fw.x += fw.vx * dt;
-          fw.y += fw.vy * dt;
-          fw.vy += 190 * dt;
-          fw.alpha -= dt * 0.95;
+          const fw = fireworks[i]; fw.x += fw.vx * dt; fw.y += fw.vy * dt; fw.vy += 190 * dt; fw.alpha -= dt * 0.9;
           if (fw.alpha <= 0) fireworks.splice(i, 1);
         }
         return;
       }
-
       if (gameState !== 'playing') return;
 
       elapsedTime = (performance.now() - startTime) / 1000;
@@ -2208,723 +1546,594 @@
       const lvl = LEVELS[currentLevelIndex];
       const floor = getCurrentFloor(lvl, ball.x, ball.y);
       let { ax, ay } = getAcceleration(dt);
-
-      let dampingBase = 0.24;
-      let maxSpeed = 790;
-
-      if (floor === 'ice') {
-        dampingBase = 0.62;
-        ax *= 0.78;
-        ay *= 0.78;
-      } else if (floor === 'mud') {
-        dampingBase = 0.04;
-        maxSpeed = 420;
-      } else if (floor === 'boost') {
-        ax *= 1.42;
-        ay *= 1.42;
-        maxSpeed = 950;
-      }
+      let dampingBase = 0.24, maxSpeed = 790;
+      if (floor === 'ice') { dampingBase = 0.62; ax *= 0.78; ay *= 0.78; }
+      else if (floor === 'mud') { dampingBase = 0.04; maxSpeed = 420; }
+      else if (floor === 'boost') { ax *= 1.42; ay *= 1.42; maxSpeed = 950; }
 
       const damping = Math.pow(dampingBase, dt);
-      ball.vx = (ball.vx + ax * dt) * damping;
-      ball.vy = (ball.vy + ay * dt) * damping;
-
+      ball.vx = (ball.vx + ax * dt) * damping; ball.vy = (ball.vy + ay * dt) * damping;
       const spd = Math.hypot(ball.vx, ball.vy);
-      if (spd > maxSpeed) {
-        ball.vx = (ball.vx / spd) * maxSpeed;
-        ball.vy = (ball.vy / spd) * maxSpeed;
-      }
+      if (spd > maxSpeed) { ball.vx = (ball.vx / spd) * maxSpeed; ball.vy = (ball.vy / spd) * maxSpeed; }
 
-      const subSteps = 3;
-      const subDt = dt / subSteps;
+      const subSteps = 3, subDt = dt / subSteps;
       for (let i = 0; i < subSteps; i++) {
-        ball.x += ball.vx * subDt;
-        ball.y += ball.vy * subDt;
-        for (const w of lvl.walls) {
-          collideCircleRect(ball, w[0], w[1], w[2], w[3], true);
-        }
+        ball.x += ball.vx * subDt; ball.y += ball.vy * subDt;
+        for (const w of lvl.walls) collideCircleRect(ball, w[0], w[1], w[2], w[3], true);
       }
 
-      if (spd > 65) {
-        trail.push({ x: ball.x, y: ball.y, alpha: 0.45 });
-        if (trail.length > 18) trail.shift();
-      }
-      for (let i = trail.length - 1; i >= 0; i--) {
-        trail[i].alpha -= dt * 1.4;
-        if (trail[i].alpha <= 0) trail.splice(i, 1);
-      }
+      if (spd > 65) { trail.push({ x: ball.x, y: ball.y, alpha: 0.45 }); if (trail.length > 18) trail.shift(); }
+      for (let i = trail.length - 1; i >= 0; i--) { trail[i].alpha -= dt * 1.4; if (trail[i].alpha <= 0) trail.splice(i, 1); }
 
       for (const k of lvl.keys) {
         if (!k.collected && Math.hypot(ball.x - k.x, ball.y - k.y) < ball.r + k.r + 4) {
-          k.collected = true;
-          updateKeysHud(lvl);
-          audioCtx.playKeyPickup(lvl.keys.filter((item) => !item.collected).length);
-          hapticFeedback.keyPickup();
-          const allGot = lvl.keys.every((item) => item.collected);
-          showToast(allGot ? 'Saída desbloqueada!' : 'Chave apanhada!');
+          k.collected = true; score += 150; updateHudStats();
+          audioCtx.playKeyPickup(lvl.keys.filter((i) => !i.collected).length); hapticFeedback.keyPickup();
+          showToast(lvl.keys.every((i) => i.collected) ? 'Saída desbloqueada!' : 'Chave apanhada!');
+        }
+      }
+
+      for (const r of lvl.relics) {
+        if (!r.collected && Math.hypot(ball.x - r.x, ball.y - r.y) < ball.r + r.r + 4) {
+          r.collected = true; score += 100; bonusSeconds += 0.8; updateHudStats();
+          audioCtx.playRelicPickup(); hapticFeedback.relicPickup();
+          showToast('Relíquia! +100 pts e -0.8s');
+        }
+      }
+
+      if (portalCooldown <= 0) {
+        for (const p of lvl.portals) {
+          if (Math.hypot(ball.x - p.x, ball.y - p.y) < p.r) {
+            ball.x = p.tx; ball.y = p.ty; portalCooldown = 1.4;
+            audioCtx.playPortal(); hapticFeedback.portal(); showToast('Teletransporte!'); break;
+          }
         }
       }
 
       for (const bh of lvl.blackHoles) {
-        const dx = bh.x - ball.x;
-        const dy = bh.y - ball.y;
-        const dist = Math.hypot(dx, dy);
-        const pullRadius = bh.r * 3.5;
-        if (dist < pullRadius && dist > 1) {
-          const factor = 1 - dist / pullRadius;
-          const pullForce = (bh.pull || 380) * factor * factor;
-          ball.vx += (dx / dist) * pullForce * dt;
-          ball.vy += (dy / dist) * pullForce * dt;
+        const dx = bh.x - ball.x, dy = bh.y - ball.y, dist = Math.hypot(dx, dy), pullR = bh.r * 3.5;
+        if (dist < pullR && dist > 1) {
+          const f = (bh.pull || 380) * Math.pow(1 - dist / pullR, 2);
+          ball.vx += (dx / dist) * f * dt; ball.vy += (dy / dist) * f * dt;
         }
-        if (dist < bh.r * 0.78) {
-          handleFail('blackhole', 'Caiu no buraco negro!', bh);
-          return;
-        }
+        if (dist < bh.r * 0.78) { handleFail('blackhole', 'Caiu no buraco negro!', bh); return; }
       }
 
       for (const lz of lvl.lasers) {
         if (!isLaserOn(lz, nowSec)) continue;
-        const cx = Math.max(lz.x, Math.min(ball.x, lz.x + lz.w));
-        const cy = Math.max(lz.y, Math.min(ball.y, lz.y + lz.h));
-        if (Math.hypot(ball.x - cx, ball.y - cy) < ball.r * 0.88) {
-          handleFail('laser', 'Eletrocutado pela barra de choque!');
-          return;
-        }
+        const cx = Math.max(lz.x, Math.min(ball.x, lz.x + lz.w)), cy = Math.max(lz.y, Math.min(ball.y, lz.y + lz.h));
+        if (Math.hypot(ball.x - cx, ball.y - cy) < ball.r * 0.88) { handleFail('laser', 'Eletrocutado pela barra de choque!'); return; }
       }
 
       updateMonster(dt, lvl);
       if (gameState !== 'playing') return;
 
-      const allKeysCollected = lvl.keys.every((k) => k.collected);
       if (Math.hypot(ball.x - lvl.exit.x, ball.y - lvl.exit.y) < lvl.exit.r * 0.85) {
-        if (allKeysCollected) {
-          startVictorySequence();
-        } else {
-          showToast('Apanhe todas as chaves primeiro!');
-        }
+        if (lvl.keys.every((k) => k.collected)) { score += 250; updateHudStats(); startStorySequence(); }
+        else showToast('Apanhe todas as chaves primeiro!');
       }
     }
 
-    // Desenha a esfera com rosto de desespero (usada nas cenas de derrota)
-    function drawDesperateBall(cx, cy, radius, rotation = 0, electricMode = false, flashOn = false) {
+    function drawStoryCutscene(nowSec) {
+      const ch = SAGA_CHAPTERS[currentLevelIndex] || SAGA_CHAPTERS[0];
+      const isFinale = currentLevelIndex === LEVELS.length - 1;
+      const p = Math.min(1, cutscene.timer / cutscene.duration), cx = WORLD_SIZE * 0.5;
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(rotation);
+      const grad = ctx.createLinearGradient(0, 0, 0, WORLD_SIZE);
+      grad.addColorStop(0, ch.bgTop); grad.addColorStop(1, ch.bgBot);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.72)'; ctx.fillRect(0, 560, WORLD_SIZE, 140);
+
+      const heroX = isFinale ? (260 + p * 240) : (210 + p * 540);
+      const heroY = 530 - Math.abs(Math.sin(nowSec * 5.2)) * 18;
+      const lookX = isFinale ? 0 : 5;
 
       ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      if (electricMode) {
-        ctx.fillStyle = flashOn ? '#fef08a' : '#0284c7';
-      } else {
-        ctx.fillStyle = '#10b981';
-      }
-      ctx.fill();
-      ctx.lineWidth = Math.max(2, radius * 0.08);
-      ctx.strokeStyle = electricMode ? '#38bdf8' : '#a7f3d0';
-      ctx.stroke();
-
-      // Efeito Raio-X / esqueleto quando eletrocutada
-      if (electricMode && flashOn) {
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = Math.max(2.5, radius * 0.07);
-        // Crânio / coluna estilizada
-        ctx.beginPath();
-        ctx.arc(0, -radius * 0.14, radius * 0.42, 0, Math.PI * 2);
-        ctx.moveTo(0, radius * 0.28);
-        ctx.lineTo(0, radius * 0.68);
-        ctx.moveTo(-radius * 0.26, radius * 0.44);
-        ctx.lineTo(radius * 0.26, radius * 0.44);
-        ctx.moveTo(-radius * 0.22, radius * 0.58);
-        ctx.lineTo(radius * 0.22, radius * 0.58);
-        ctx.stroke();
-      }
-
-      const eyeOffsetX = radius * 0.34;
-      const eyeOffsetY = -radius * 0.16;
-      const eyeR = Math.max(2.2, radius * 0.22);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-eyeOffsetX, eyeOffsetY, eyeR, 0, Math.PI * 2);
-      ctx.arc(eyeOffsetX, eyeOffsetY, eyeR, 0, Math.PI * 2);
+      ctx.arc(heroX, heroY, 56 + Math.sin(nowSec * 6) * 4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.16)';
       ctx.fill();
 
-      const pupilR = Math.max(1.1, eyeR * 0.36);
-      ctx.fillStyle = '#020617';
       ctx.beginPath();
-      ctx.arc(-eyeOffsetX, eyeOffsetY, pupilR, 0, Math.PI * 2);
-      ctx.arc(eyeOffsetX, eyeOffsetY, pupilR, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = '#064e3b';
-      ctx.lineWidth = Math.max(1.6, radius * 0.07);
-      ctx.beginPath();
-      ctx.moveTo(-eyeOffsetX * 1.4, eyeOffsetY - eyeR * 1.35);
-      ctx.lineTo(-eyeOffsetX * 0.4, eyeOffsetY - eyeR * 1.85);
-      ctx.moveTo(eyeOffsetX * 1.4, eyeOffsetY - eyeR * 1.35);
-      ctx.lineTo(eyeOffsetX * 0.4, eyeOffsetY - eyeR * 1.85);
-      ctx.stroke();
-
-      ctx.fillStyle = '#450a0a';
-      ctx.beginPath();
-      ctx.ellipse(0, radius * 0.34, radius * 0.24, radius * 0.32, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    // Cena 1: Bola caindo no buraco negro com espiral e rosto de desespero
-    function drawBlackHoleCutscene(nowSec) {
-      const p = Math.min(1, cutscene.timer / cutscene.duration);
-      const centerX = WORLD_SIZE * 0.5;
-      const centerY = WORLD_SIZE * 0.5;
-
-      ctx.save();
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.94)';
-      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-
-      for (let ring = 0; ring < 5; ring++) {
-        const rBase = 70 + ring * 55;
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, rBase, nowSec * (2 + ring * 0.4), nowSec * (2 + ring * 0.4) + Math.PI * 1.45);
-        ctx.lineWidth = 5 - ring * 0.6;
-        ctx.strokeStyle = `rgba(167, 139, 250, ${(0.55 - ring * 0.08).toFixed(2)})`;
-        ctx.stroke();
-      }
-
-      const holeR = 88 + Math.sin(nowSec * 14) * 6;
-      const grad = ctx.createRadialGradient(centerX, centerY, holeR * 0.2, centerX, centerY, holeR * 1.8);
-      grad.addColorStop(0, '#000000');
-      grad.addColorStop(0.65, '#090d16');
-      grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
-      ctx.beginPath();
-      ctx.arc(centerX, centerY, holeR * 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      const spiralRadius = (1 - p) * 210;
-      const spiralAngle = p * Math.PI * 5;
-      const bx = centerX + Math.cos(spiralAngle) * spiralRadius;
-      const by = centerY + Math.sin(spiralAngle) * spiralRadius;
-      const bRadius = Math.max(14, 68 * (1 - p * 0.72));
-
-      drawDesperateBall(bx, by, bRadius, spiralAngle * 0.6, false, false);
-
-      ctx.fillStyle = '#e9d5ff';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('SUGADO PELO BURACO NEGRO!', centerX, 115);
-
-      ctx.restore();
-    }
-
-    // Cena 2: Monstro em formato maior comendo a bola
-    function drawMonsterEatingCutscene(nowSec) {
-      const p = Math.min(1, cutscene.timer / cutscene.duration);
-      const centerX = WORLD_SIZE * 0.5;
-      const centerY = WORLD_SIZE * 0.5 + 15;
-      const biteCycle = Math.abs(Math.sin(nowSec * 18));
-
-      ctx.save();
-      ctx.fillStyle = 'rgba(18, 4, 4, 0.94)';
-      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-
-      const aura = ctx.createRadialGradient(centerX, centerY, 40, centerX, centerY, 340);
-      aura.addColorStop(0, 'rgba(249, 115, 22, 0.35)');
-      aura.addColorStop(1, 'rgba(220, 38, 38, 0)');
-      ctx.beginPath();
-      ctx.arc(centerX, centerY, 340, 0, Math.PI * 2);
-      ctx.fillStyle = aura;
-      ctx.fill();
-
-      const ballX = centerX + (1 - p) * 145;
-      const ballY = centerY + 18 + Math.sin(nowSec * 24) * 8;
-      const ballR = Math.max(10, 52 * (1 - p * 0.78));
-      if (p < 0.92) {
-        drawDesperateBall(ballX, ballY, ballR, Math.sin(nowSec * 30) * 0.35, false, false);
-      }
-
-      const bodyR = 165 + biteCycle * 10;
-      ctx.beginPath();
-      ctx.arc(centerX - 35, centerY, bodyR, 0, Math.PI * 2);
-      ctx.fillStyle = '#431407';
-      ctx.fill();
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = '#f97316';
-      ctx.stroke();
-
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath();
-      ctx.arc(centerX - 65, centerY - 62, 16, 0, Math.PI * 2);
-      ctx.arc(centerX - 5, centerY - 62, 16, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#dc2626';
-      ctx.beginPath();
-      ctx.arc(centerX - 58, centerY - 62, 6.5, 0, Math.PI * 2);
-      ctx.arc(centerX + 2, centerY - 62, 6.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      const mouthOpen = 18 + biteCycle * 46;
-      ctx.fillStyle = '#1c0404';
-      ctx.beginPath();
-      ctx.ellipse(centerX + 55, centerY + 18, 52 + biteCycle * 14, mouthOpen, 0, 0, Math.PI * 2);
+      ctx.arc(heroX, heroY, 44, 0, Math.PI * 2);
+      ctx.fillStyle = '#10b981';
       ctx.fill();
       ctx.lineWidth = 4;
-      ctx.strokeStyle = '#ef4444';
+      ctx.strokeStyle = ch.accent;
       ctx.stroke();
 
-      ctx.fillStyle = '#fef9c3';
-      for (let t = -2; t <= 2; t++) {
-        const tx = centerX + 55 + t * 18;
-        const topY = centerY + 18 - mouthOpen * 0.85;
-        const botY = centerY + 18 + mouthOpen * 0.85;
+      ctx.fillStyle = '#052e16';
+      ctx.beginPath();
+      ctx.arc(heroX - 13 + lookX, heroY - 7, 4.8, 0, Math.PI * 2);
+      ctx.arc(heroX + 13 + lookX, heroY - 7, 4.8, 0, Math.PI * 2);
+      ctx.fill();
 
-        ctx.beginPath();
-        ctx.moveTo(tx - 7, topY);
-        ctx.lineTo(tx + 7, topY);
-        ctx.lineTo(tx, topY + 16);
-        ctx.closePath();
-        ctx.fill();
+      ctx.fillStyle = '#ecfdf5';
+      ctx.beginPath();
+      ctx.arc(heroX - 11.5 + lookX, heroY - 8.5, 1.7, 0, Math.PI * 2);
+      ctx.arc(heroX + 14.5 + lookX, heroY - 8.5, 1.7, 0, Math.PI * 2);
+      ctx.fill();
 
-        ctx.beginPath();
-        ctx.moveTo(tx - 7, botY);
-        ctx.lineTo(tx + 7, botY);
-        ctx.lineTo(tx, botY - 16);
-        ctx.closePath();
-        ctx.fill();
-      }
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(heroX - 20 + lookX, heroY + 4, 6, 3.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(heroX + 20 + lookX, heroY + 4, 6, 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-      ctx.fillStyle = '#fed7aa';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('O GUARDIÃO DEVOROU A ESFERA!', centerX, 105);
+      ctx.beginPath();
+      ctx.arc(heroX + lookX, heroY + 3, 14, 0.16 * Math.PI, 0.84 * Math.PI);
+      ctx.lineWidth = 3.8;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#052e16';
+      ctx.stroke();
 
+      ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, WORLD_SIZE, 116); ctx.fillRect(0, 676, WORLD_SIZE, 324);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.22)'; ctx.fillRect(48, 676, WORLD_SIZE - 96, 6);
+      ctx.fillStyle = ch.accent; ctx.fillRect(48, 676, (WORLD_SIZE - 96) * p, 6);
+      ctx.fillStyle = ch.accent; ctx.font = 'bold 34px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(ch.title, cx, 74, WORLD_SIZE - 64);
+      ch.lines.forEach((line, idx) => {
+        const a = Math.max(0, Math.min(1, (p - idx * 0.12) * 3.2));
+        ctx.fillStyle = `rgba(248, 250, 252, ${a.toFixed(2)})`; ctx.font = '700 30px system-ui, sans-serif';
+        ctx.fillText(line, cx, 742 + idx * 54, WORLD_SIZE - 64);
+      });
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.82)'; ctx.font = '600 20px system-ui, sans-serif';
+      ctx.fillText('Toque ou pressione Espaço para continuar →', cx, 966);
       ctx.restore();
     }
 
-    // Cena 3: Bola sendo eletrocutada nas barras de choque
-    function drawElectrocutionCutscene(nowSec) {
-      const centerX = WORLD_SIZE * 0.5;
-      const centerY = WORLD_SIZE * 0.5 + 15;
-      const flashOn = Math.floor(nowSec * 24) % 2 === 0;
-      const jitterX = (Math.random() - 0.5) * 26;
-      const jitterY = (Math.random() - 0.5) * 26;
-
-      ctx.save();
-      ctx.fillStyle = flashOn ? 'rgba(12, 26, 48, 0.94)' : 'rgba(2, 6, 23, 0.95)';
-      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-
-      // Duas barras de choque energizadas nas laterais
-      const barLeftX = 210;
-      const barRightX = WORLD_SIZE - 236;
-      ctx.fillStyle = '#f43f5e';
-      ctx.fillRect(barLeftX, 240, 26, 520);
-      ctx.fillRect(barRightX, 240, 26, 520);
-
-      ctx.strokeStyle = '#fda4af';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(barLeftX, 240, 26, 520);
-      ctx.strokeRect(barRightX, 240, 26, 520);
-
-      // Raios elétricos ziguezagueando entre as barras e a esfera
-      for (let bolt = 0; bolt < 7; bolt++) {
-        ctx.beginPath();
-        let px = barLeftX + 26;
-        let py = 310 + bolt * 62;
-        ctx.moveTo(px, py);
-        const segments = 8;
-        for (let s = 1; s <= segments; s++) {
-          const t = s / segments;
-          const nx = px + ((barRightX - (barLeftX + 26)) / segments);
-          const targetY = centerY + (bolt - 3) * 24 * (1 - Math.abs(t - 0.5));
-          const ny = targetY + (Math.random() - 0.5) * 58;
-          ctx.lineTo(nx, ny);
-          px = nx;
-        }
-        ctx.strokeStyle = bolt % 2 === 0 ? '#38bdf8' : '#fef08a';
-        ctx.lineWidth = bolt % 2 === 0 ? 4.5 : 3;
-        ctx.stroke();
-      }
-
-      // Esfera eletrocutada tremendo no meio
-      drawDesperateBall(centerX + jitterX, centerY + jitterY, 72, (Math.random() - 0.5) * 0.3, true, flashOn);
-
-      ctx.fillStyle = '#7dd3fc';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('ALTA VOLTAGEM! ELETROCUTADO!', centerX, 115);
-
-      ctx.restore();
-    }
-
-    // Cena 4: Vitória — bola subindo ao trono, erguendo espada + fogos de artifício
     function drawVictoryCutscene(nowSec) {
       const p = Math.min(1, cutscene.timer / cutscene.duration);
-      const centerX = WORLD_SIZE * 0.5;
-      const throneBaseY = 760;
+      const isFinale = currentLevelIndex === LEVELS.length - 1;
+      const cx = WORLD_SIZE * 0.5;
+      const baseY = 760;
 
       ctx.save();
-      // Céu noturno real
       const bg = ctx.createLinearGradient(0, 0, 0, WORLD_SIZE);
       bg.addColorStop(0, '#020617');
       bg.addColorStop(0.65, '#0f172a');
-      bg.addColorStop(1, '#1e1b4b');
+      bg.addColorStop(1, isFinale ? '#422006' : '#1e1b4b');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
-      // Partículas de fogos de artifício
       for (const fw of fireworks) {
         ctx.beginPath();
         ctx.arc(fw.x, fw.y, fw.size, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${fw.hue}, 95%, 65%, ${Math.max(0, fw.alpha).toFixed(2)})`;
+        ctx.fillStyle = `hsla(${fw.hue},95%,65%,${Math.max(0, fw.alpha).toFixed(2)})`;
         ctx.fill();
       }
 
-      // Degraus e tapete vermelho até o trono
       ctx.fillStyle = '#334155';
-      ctx.fillRect(240, throneBaseY, 520, 42);
-      ctx.fillRect(290, throneBaseY - 40, 420, 40);
-      ctx.fillRect(340, throneBaseY - 80, 320, 40);
-
-      ctx.fillStyle = '#991b1b';
-      ctx.fillRect(435, throneBaseY - 80, 130, 122);
-
-      // Trono dourado no topo
-      const throneTopY = throneBaseY - 80;
+      ctx.fillRect(240, baseY, 520, 42);
+      ctx.fillRect(290, baseY - 40, 420, 40);
+      ctx.fillRect(340, baseY - 80, 320, 40);
       ctx.fillStyle = '#b45309';
-      ctx.fillRect(415, throneTopY - 210, 170, 210);
+      ctx.fillRect(415, baseY - 290, 170, 210);
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 6;
-      ctx.strokeRect(415, throneTopY - 210, 170, 210);
+      ctx.strokeRect(415, baseY - 290, 170, 210);
 
-      // Encosto ornamentado e coroa no topo do trono
-      ctx.fillStyle = '#7f1d1d';
-      ctx.fillRect(433, throneTopY - 190, 134, 175);
+      const walkProg = Math.min(1, p / 0.45);
+      const hop = walkProg < 1 ? Math.abs(Math.sin(nowSec * 9)) * 12 : Math.sin(nowSec * 4) * 3;
+      const bx = 260 + walkProg * (cx - 260);
+      const by = (baseY + 12) - walkProg * 136 - hop;
 
-      ctx.fillStyle = '#fbbf24';
       ctx.beginPath();
-      ctx.moveTo(465, throneTopY - 212);
-      ctx.lineTo(482, throneTopY - 242);
-      ctx.lineTo(500, throneTopY - 218);
-      ctx.lineTo(518, throneTopY - 242);
-      ctx.lineTo(535, throneTopY - 212);
-      ctx.closePath();
+      ctx.arc(bx, by, 58 + Math.sin(nowSec * 6) * 5, 0, Math.PI * 2);
+      ctx.fillStyle = isFinale ? 'rgba(253, 224, 71, 0.22)' : 'rgba(52, 211, 153, 0.18)';
       ctx.fill();
 
-      // Posição da esfera caminhando até o trono (0 -> 0.45) e parando triunfante (0.45 -> 1.0)
-      const walkProg = Math.min(1, p / 0.45);
-      const bx = 260 + walkProg * (centerX - 260);
-      const stepBounce = walkProg < 1 ? Math.abs(Math.sin(walkProg * Math.PI * 6)) * 16 : 0;
-      const by = (throneBaseY + 12) - walkProg * 136 - stepBounce;
-      const bRad = 42;
-
-      // Esfera heroica
       ctx.beginPath();
-      ctx.arc(bx, by, bRad, 0, Math.PI * 2);
+      ctx.arc(bx, by, 42, 0, Math.PI * 2);
       ctx.fillStyle = '#10b981';
       ctx.fill();
       ctx.lineWidth = 4;
       ctx.strokeStyle = '#fde047';
       ctx.stroke();
 
-      // Olhos determinados e sorriso vitorioso
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#052e16';
       ctx.beginPath();
-      ctx.arc(bx - 13, by - 8, 6.5, 0, Math.PI * 2);
-      ctx.arc(bx + 13, by - 8, 6.5, 0, Math.PI * 2);
+      ctx.arc(bx - 13, by - 7, 4.6, 0, Math.PI * 2);
+      ctx.arc(bx + 13, by - 7, 4.6, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#020617';
+      ctx.fillStyle = '#ecfdf5';
       ctx.beginPath();
-      ctx.arc(bx - 12, by - 8, 3, 0, Math.PI * 2);
-      ctx.arc(bx + 14, by - 8, 3, 0, Math.PI * 2);
+      ctx.arc(bx - 11.5, by - 8.5, 1.6, 0, Math.PI * 2);
+      ctx.arc(bx + 14.5, by - 8.5, 1.6, 0, Math.PI * 2);
       ctx.fill();
 
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(bx - 19, by + 4, 5.6, 3.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(bx + 19, by + 4, 5.6, 3.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(bx, by + 2, 13.5, 0.18 * Math.PI, 0.82 * Math.PI);
+      ctx.lineWidth = 3.6;
+      ctx.lineCap = 'round';
       ctx.strokeStyle = '#052e16';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(bx, by + 6, 14, 0.15 * Math.PI, 0.85 * Math.PI);
       ctx.stroke();
 
-      // Espada erguida para o alto
-      const raiseProg = Math.max(0, Math.min(1, (p - 0.35) / 0.3));
-      const swordAngle = -0.35 * (1 - raiseProg); // inclina até ficar vertical para cima
-      ctx.save();
-      ctx.translate(bx + 36, by - 6 - raiseProg * 18);
-      ctx.rotate(swordAngle);
+      const crownProg = Math.max(0, Math.min(1, (p - 0.12) / 0.35));
+      if (crownProg > 0) {
+        const crownY = by - 44 - (1 - crownProg) * 34;
+        ctx.save();
+        ctx.translate(bx, crownY);
+        ctx.scale(0.75 + crownProg * 0.25, 0.75 + crownProg * 0.25);
 
-      // Cabo e guarda dourada
-      ctx.fillStyle = '#fbbf24';
-      ctx.fillRect(-5, 0, 10, 26);
-      ctx.fillRect(-18, -5, 36, 8);
-
-      // Lâmina brilhante
-      const bladeH = 95 + raiseProg * 28;
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath();
-      ctx.moveTo(-7, -5);
-      ctx.lineTo(7, -5);
-      ctx.lineTo(5, -bladeH);
-      ctx.lineTo(0, -bladeH - 16);
-      ctx.lineTo(-5, -bladeH);
-      ctx.closePath();
-      ctx.fill();
-
-      // Brilho na ponta da espada quando erguida
-      if (raiseProg > 0.7) {
-        const starR = 14 + Math.sin(nowSec * 18) * 5;
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
         ctx.beginPath();
-        ctx.arc(0, -bladeH - 16, starR, 0, Math.PI * 2);
+        ctx.moveTo(-26, 8);
+        ctx.lineTo(-30, -18);
+        ctx.lineTo(-12, -4);
+        ctx.lineTo(0, -24);
+        ctx.lineTo(12, -4);
+        ctx.lineTo(30, -18);
+        ctx.lineTo(26, 8);
+        ctx.closePath();
+
+        ctx.fillStyle = '#fbbf24';
         ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fef08a';
+        ctx.stroke();
+
+        ctx.fillStyle = isFinale ? '#38bdf8' : '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(0, -4, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isFinale) {
+          ctx.fillStyle = '#34d399';
+          ctx.beginPath();
+          ctx.arc(-16, 0, 3.2, 0, Math.PI * 2);
+          ctx.arc(16, 0, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
+
+      const raiseProg = Math.max(0, Math.min(1, (p - 0.35) / 0.3));
+      ctx.save();
+      ctx.translate(bx + 38, by - 6 - raiseProg * 18);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-5, -95 - raiseProg * 28, 10, 95 + raiseProg * 28);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(-14, -22, 28, 7);
       ctx.restore();
 
       ctx.fillStyle = '#fde047';
       ctx.font = 'bold 26px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`FASE ${currentLevelIndex + 1} CONQUISTADA!`, centerX, 95);
-
+      ctx.fillText(
+        isFinale ? '👑 LENDA ETERNA! VITÓRIA SUPREMA! 👑' : `FASE ${currentLevelIndex + 1} CONQUISTADA!`,
+        cx,
+        95
+      );
       ctx.restore();
+    }
+
+    function drawBlackHoleCutscene(nowSec) {
+      const p = Math.min(1, cutscene.timer / cutscene.duration);
+      const cx = WORLD_SIZE * 0.5, cy = WORLD_SIZE * 0.5;
+      ctx.save();
+      const bg = ctx.createRadialGradient(cx, cy, 20, cx, cy, 620);
+      bg.addColorStop(0, '#020617');
+      bg.addColorStop(0.55, '#2e1065');
+      bg.addColorStop(1, '#090d16');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+      for (let arm = 0; arm < 4; arm++) {
+        ctx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const t = i / 48;
+          const ang = arm * (Math.PI / 2) + t * 6.5 - nowSec * 6.5;
+          const rad = (1 - p * 0.45) * (40 + t * 360);
+          const x = cx + Math.cos(ang) * rad;
+          const y = cy + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = `rgba(192, 132, 252, ${(0.55 * (1 - p * 0.35)).toFixed(2)})`;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 68, 0, Math.PI * 2);
+      ctx.fillStyle = '#020617';
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#e9d5ff';
+      ctx.stroke();
+
+      const spiralRadius = (1 - p) * 265;
+      const spiralAngle = p * Math.PI * 7.5;
+      const bx = cx + Math.cos(spiralAngle) * spiralRadius;
+      const by = cy + Math.sin(spiralAngle) * spiralRadius;
+      const bScale = Math.max(0.08, (1 - p * 0.92));
+
+      for (let s = 1; s <= 7; s++) {
+        const tp = Math.max(0, p - s * 0.035);
+        const sr = (1 - tp) * 265;
+        const sa = tp * Math.PI * 7.5;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(sa) * sr, cy + Math.sin(sa) * sr, 36 * Math.max(0.06, 1 - tp * 0.92), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(16, 185, 129, ${(0.28 - s * 0.035).toFixed(2)})`;
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(spiralAngle * 2);
+      ctx.scale(bScale, bScale);
+      ctx.beginPath();
+      ctx.arc(0, 0, 44, 0, Math.PI * 2);
+      ctx.fillStyle = '#10b981';
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#a7f3d0';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(18, 0, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#ecfdf5';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#e9d5ff';
+      ctx.font = 'bold 30px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SUGADO PELO BURACO NEGRO!', cx, 115);
+      ctx.restore();
+    }
+
+    function segColor(idx, nowSec) {
+      if (idx % 3 === 0) return '#fde047';
+      return Math.sin(nowSec * 50 + idx) > 0 ? '#38bdf8' : '#f43f5e';
+    }
+
+    function drawElectrocutionCutscene(nowSec) {
+      const p = Math.min(1, cutscene.timer / cutscene.duration);
+      const cx = WORLD_SIZE * 0.5, cy = WORLD_SIZE * 0.5;
+      const shakeX = Math.sin(nowSec * 95) * (1 - p * 0.4) * 26;
+      const shakeY = Math.cos(nowSec * 110) * (1 - p * 0.4) * 22;
+
+      ctx.save();
+      const flash = Math.max(0, Math.sin(nowSec * 55) * 0.25 + (1 - p) * 0.22);
+      ctx.fillStyle = `rgba(14, 116, 144, ${0.82 + flash * 0.18})`;
+      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+      ctx.translate(shakeX, shakeY);
+
+      for (let r = 0; r < 8; r++) {
+        const baseAng = (Math.PI * 2 * r) / 8 + nowSec * 12;
+        ctx.beginPath();
+        let x = cx + Math.cos(baseAng) * 44;
+        let y = cy + Math.sin(baseAng) * 44;
+        ctx.moveTo(x, y);
+        for (let seg = 1; seg <= 6; seg++) {
+          const dist = 44 + seg * 38;
+          const jitter = Math.sin(nowSec * 80 + r * 7 + seg * 4.3) * 22;
+          x = cx + Math.cos(baseAng) * dist + Math.cos(baseAng + Math.PI / 2) * jitter;
+          y = cy + Math.sin(baseAng) * dist + Math.sin(baseAng + Math.PI / 2) * jitter;
+          ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = segColor(r, nowSec);
+        ctx.lineWidth = 4;
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 14;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+      ctx.fillStyle = Math.sin(nowSec * 65) > 0 ? '#34d399' : '#e0f2fe';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.stroke();
+
+      for (let ring = 0; ring < 2; ring++) {
+        ctx.beginPath();
+        const pts = 18;
+        for (let i = 0; i <= pts; i++) {
+          const a = (Math.PI * 2 * i) / pts;
+          const rad = 76 + ring * 26 + Math.sin(nowSec * 70 + i * 3.7 + ring) * 14;
+          const px = cx + Math.cos(a) * rad;
+          const py = cy + Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = ring === 0 ? '#fb7185' : '#fde047';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 32px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ALTA VOLTAGEM! ELETROCUTADO!', cx, 125);
+      ctx.restore();
+    }
+
+    function drawFailCutscene(nowSec, label, color) {
+      ctx.save(); ctx.fillStyle = 'rgba(2, 6, 23, 0.94)'; ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+      ctx.beginPath(); ctx.arc(WORLD_SIZE * 0.5, WORLD_SIZE * 0.5, 76 + Math.sin(nowSec * 14) * 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#10b981'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = color; ctx.stroke();
+      ctx.fillStyle = color; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, WORLD_SIZE * 0.5, 130); ctx.restore();
     }
 
     function syncCanvasSize() {
       const rect = canvas.getBoundingClientRect();
       const target = Math.max(270, Math.round(Math.min(rect.width, rect.height) || 520));
-      if (canvas.width !== target || canvas.height !== target) {
-        canvas.width = target;
-        canvas.height = target;
-      }
-    }
-
-    function drawFloors(lvl) {
-      for (let r = 0; r < lvl.rows; r++) {
-        for (let c = 0; c < lvl.cols; c++) {
-          const fl = lvl.grid[r][c].floor;
-          if (!fl || fl === 'normal') continue;
-          const x0 = c * lvl.cellW;
-          const y0 = r * lvl.cellH;
-          if (fl === 'ice') {
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.13)';
-          } else if (fl === 'mud') {
-            ctx.fillStyle = 'rgba(180, 120, 60, 0.17)';
-          } else if (fl === 'boost') {
-            ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
-          }
-          ctx.fillRect(x0 + 2, y0 + 2, lvl.cellW - 4, lvl.cellH - 4);
-        }
-      }
-    }
-
-    function drawMonster(nowSec, lvl) {
-      const delay = lvl.monsterDelay || 8;
-      const progress = Math.min(1, elapsedTime / delay);
-
-      if (!monster.active) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(lvl.start.x, lvl.start.y, Math.min(30, lvl.cellW * 0.36), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = progress > 0.75 ? '#f97316' : 'rgba(249, 115, 22, 0.55)';
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      const roaringPulse = monster.active && monster.roarTimer > ROAR_INTERVAL - 0.85
-        ? 1 + Math.sin(nowSec * 28) * 0.14
-        : 1 + Math.sin(nowSec * 12) * 0.08;
-
-      const aura = ctx.createRadialGradient(monster.x, monster.y, monster.r * 0.3, monster.x, monster.y, monster.r * 2.1);
-      aura.addColorStop(0, monster.active ? 'rgba(249, 115, 22, 0.48)' : 'rgba(249, 115, 22, 0.18)');
-      aura.addColorStop(1, 'rgba(249, 115, 22, 0)');
-      ctx.beginPath();
-      ctx.arc(monster.x, monster.y, monster.r * 2.1, 0, Math.PI * 2);
-      ctx.fillStyle = aura;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(monster.x, monster.y, monster.r * roaringPulse, 0, Math.PI * 2);
-      ctx.fillStyle = '#431407';
-      ctx.fill();
-      ctx.lineWidth = 2.2;
-      ctx.strokeStyle = '#f97316';
-      ctx.stroke();
-
-      const ang = Math.atan2(ball.y - monster.y, ball.x - monster.x);
-      const lookX = Math.cos(ang) * 3.5;
-      const lookY = Math.sin(ang) * 3.5;
-
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath();
-      ctx.arc(monster.x - 5 + lookX, monster.y - 2.5 + lookY, 2.8, 0, Math.PI * 2);
-      ctx.arc(monster.x + 5 + lookX, monster.y - 2.5 + lookY, 2.8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function drawFogOverlay(lvl) {
-      if (!lvl.fogIntensity || lvl.fogIntensity <= 0 || !ball.visible) return;
-      const innerR = 115;
-      const outerR = 460;
-      const grad = ctx.createRadialGradient(ball.x, ball.y, innerR, ball.x, ball.y, outerR);
-      grad.addColorStop(0, 'rgba(2, 6, 23, 0)');
-      grad.addColorStop(1, `rgba(2, 6, 23, ${(lvl.fogIntensity * 0.78).toFixed(2)})`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+      if (canvas.width !== target || canvas.height !== target) { canvas.width = target; canvas.height = target; }
     }
 
     function draw(nowSec) {
       syncCanvasSize();
-      const s = canvas.width / WORLD_SIZE;
-      ctx.save();
-      ctx.scale(s, s);
+      ctx.save(); ctx.scale(canvas.width / WORLD_SIZE, canvas.width / WORLD_SIZE);
 
-      if (gameState === 'blackhole_fall') {
-        drawBlackHoleCutscene(nowSec);
-        ctx.restore();
-        return;
-      }
+      if (gameState === 'blackhole_fall') { drawBlackHoleCutscene(nowSec); ctx.restore(); return; }
+      if (gameState === 'laser_hit') { drawElectrocutionCutscene(nowSec); ctx.restore(); return; }
+      if (gameState === 'monster_eating') { drawFailCutscene(nowSec, 'O GUARDIÃO DEVOROU A ESFERA!', '#fb923c'); ctx.restore(); return; }
+      if (gameState === 'story_scene') { drawStoryCutscene(nowSec); ctx.restore(); return; }
+      if (gameState === 'victory_scene') { drawVictoryCutscene(nowSec); ctx.restore(); return; }
 
-      if (gameState === 'monster_eating') {
-        drawMonsterEatingCutscene(nowSec);
-        ctx.restore();
-        return;
-      }
-
-      if (gameState === 'laser_hit') {
-        drawElectrocutionCutscene(nowSec);
-        ctx.restore();
-        return;
-      }
-
-      if (gameState === 'victory_scene') {
-        drawVictoryCutscene(nowSec);
-        ctx.restore();
-        return;
-      }
-
-      ctx.fillStyle = '#0b1120';
-      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-
+      ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
       const lvl = LEVELS[currentLevelIndex];
-      drawFloors(lvl);
 
-      ctx.beginPath();
-      ctx.arc(lvl.start.x, lvl.start.y, Math.min(24, lvl.cellW * 0.3), 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
-      ctx.stroke();
+      for (let r = 0; r < lvl.rows; r++) {
+        for (let c = 0; c < lvl.cols; c++) {
+          const fl = lvl.grid[r][c].floor;
+          if (!fl || fl === 'normal') continue;
+          ctx.fillStyle = fl === 'ice' ? 'rgba(56,189,248,0.13)' : fl === 'mud' ? 'rgba(180,120,60,0.17)' : 'rgba(250,204,21,0.14)';
+          ctx.fillRect(c * lvl.cellW + 2, r * lvl.cellH + 2, lvl.cellW - 4, lvl.cellH - 4);
+        }
+      }
+
+      for (const s of lvl.sanctuaries) {
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.12)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)'; ctx.stroke();
+      }
+
+      for (const p of lvl.portals) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.25)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#818cf8'; ctx.stroke();
+      }
+
+      for (const r of lvl.relics) {
+        if (r.collected) continue;
+        ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('💎', r.x, r.y);
+      }
 
       for (const k of lvl.keys) {
         if (k.collected) continue;
-        const bob = Math.sin(nowSec * 5 + k.x) * 2.5;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(k.x, k.y + bob, k.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
-        ctx.fill();
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = '#38bdf8';
-        ctx.stroke();
-
-        ctx.fillStyle = '#e0f2fe';
-        ctx.font = 'bold 11px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🔑', k.x, k.y + bob);
-        ctx.restore();
+        ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.stroke();
+        ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🔑', k.x, k.y);
       }
 
       for (const bh of lvl.blackHoles) {
-        const grad = ctx.createRadialGradient(bh.x, bh.y, bh.r * 0.4, bh.x, bh.y, bh.r * 2.5);
-        grad.addColorStop(0, 'rgba(139, 92, 246, 0.24)');
-        grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
+        const pullR = bh.r * 3.5;
+        const field = ctx.createRadialGradient(bh.x, bh.y, bh.r * 0.6, bh.x, bh.y, pullR);
+        field.addColorStop(0, 'rgba(139, 92, 246, 0.28)');
+        field.addColorStop(0.65, 'rgba(76, 29, 149, 0.10)');
+        field.addColorStop(1, 'rgba(2, 6, 23, 0)');
+        ctx.fillStyle = field;
         ctx.beginPath();
-        ctx.arc(bh.x, bh.y, bh.r * 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
+        ctx.arc(bh.x, bh.y, pullR, 0, Math.PI * 2);
         ctx.fill();
 
+        ctx.save();
+        ctx.translate(bh.x, bh.y);
+        ctx.rotate(nowSec * 2.6);
+        for (let ring = 0; ring < 3; ring++) {
+          const rr = bh.r * (1.18 + ring * 0.28);
+          ctx.beginPath();
+          ctx.arc(0, 0, rr, ring * 1.1, ring * 1.1 + Math.PI * 1.35);
+          ctx.strokeStyle = ring === 0 ? '#c084fc' : 'rgba(167, 139, 250, 0.55)';
+          ctx.lineWidth = 3 - ring * 0.6;
+          ctx.stroke();
+        }
+        ctx.restore();
+
         ctx.beginPath();
-        ctx.arc(bh.x, bh.y, bh.r, 0, Math.PI * 2);
+        ctx.arc(bh.x, bh.y, bh.r * 0.85, 0, Math.PI * 2);
         ctx.fillStyle = '#020617';
         ctx.fill();
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#e9d5ff';
         ctx.stroke();
       }
 
       for (const lz of lvl.lasers) {
-        const active = isLaserOn(lz, nowSec);
-        ctx.fillStyle = active ? '#f43f5e' : 'rgba(244, 63, 94, 0.14)';
+        const phase = ((nowSec + lz.offset) % lz.period + lz.period) % lz.period;
+        const active = phase < lz.period * lz.duty;
+        const warning = !active && phase > lz.period * (lz.duty - 0.16);
+        const horiz = lz.w >= lz.h;
+
+        ctx.fillStyle = active ? 'rgba(244, 63, 94, 0.22)' : 'rgba(244, 63, 94, 0.08)';
         ctx.fillRect(lz.x, lz.y, lz.w, lz.h);
 
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = active ? '#fda4af' : 'rgba(244, 63, 94, 0.45)';
-        ctx.strokeRect(lz.x, lz.y, lz.w, lz.h);
+        ctx.fillStyle = '#475569';
+        if (horiz) {
+          ctx.fillRect(lz.x - 4, lz.y - 2, 8, lz.h + 4);
+          ctx.fillRect(lz.x + lz.w - 4, lz.y - 2, 8, lz.h + 4);
+        } else {
+          ctx.fillRect(lz.x - 2, lz.y - 4, lz.w + 4, 8);
+          ctx.fillRect(lz.x - 2, lz.y + lz.h - 4, lz.w + 4, 8);
+        }
 
-        if (active) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-          ctx.fillRect(lz.x + 2, lz.y + 2, Math.max(0, lz.w - 4), Math.max(0, lz.h - 4));
+        if (active || warning) {
+          ctx.save();
+          ctx.beginPath();
+          const steps = 7;
+          if (horiz) {
+            const midY = lz.y + lz.h * 0.5;
+            ctx.moveTo(lz.x, midY);
+            for (let i = 1; i < steps; i++) {
+              const px = lz.x + (lz.w * i) / steps;
+              const jitter = Math.sin(nowSec * 48 + i * 3.1) * (active ? 7 : 3);
+              ctx.lineTo(px, midY + jitter);
+            }
+            ctx.lineTo(lz.x + lz.w, midY);
+          } else {
+            const midX = lz.x + lz.w * 0.5;
+            ctx.moveTo(midX, lz.y);
+            for (let i = 1; i < steps; i++) {
+              const py = lz.y + (lz.h * i) / steps;
+              const jitter = Math.sin(nowSec * 48 + i * 3.1) * (active ? 7 : 3);
+              ctx.lineTo(midX + jitter, py);
+            }
+            ctx.lineTo(midX, lz.y + lz.h);
+          }
+          ctx.strokeStyle = active ? '#fb7185' : 'rgba(251, 191, 36, 0.75)';
+          ctx.lineWidth = active ? 4.5 : 2;
+          ctx.shadowColor = active ? '#f43f5e' : '#fbbf24';
+          ctx.shadowBlur = active ? 12 : 4;
+          ctx.stroke();
+          ctx.restore();
         }
       }
 
       ctx.fillStyle = '#334155';
-      for (const w of lvl.walls) {
-        ctx.fillRect(w[0], w[1], w[2], w[3]);
-      }
+      for (const w of lvl.walls) ctx.fillRect(w[0], w[1], w[2], w[3]);
 
       const unlockedExit = lvl.keys.every((k) => k.collected);
-      const pulse = 1 + Math.sin(nowSec * 4) * 0.06;
-      const exitColor = unlockedExit ? '#34d399' : '#f59e0b';
-      const exitFill = unlockedExit ? '#064e3b' : '#451a03';
-
-      const exitGlow = ctx.createRadialGradient(lvl.exit.x, lvl.exit.y, lvl.exit.r * 0.2, lvl.exit.x, lvl.exit.y, lvl.exit.r * 1.7);
-      exitGlow.addColorStop(0, unlockedExit ? 'rgba(52, 211, 153, 0.34)' : 'rgba(245, 158, 11, 0.24)');
-      exitGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.beginPath();
-      ctx.arc(lvl.exit.x, lvl.exit.y, lvl.exit.r * 1.7, 0, Math.PI * 2);
-      ctx.fillStyle = exitGlow;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(lvl.exit.x, lvl.exit.y, lvl.exit.r * pulse, 0, Math.PI * 2);
-      ctx.fillStyle = exitFill;
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = exitColor;
-      ctx.stroke();
-
-      ctx.fillStyle = '#ecfdf5';
-      ctx.font = 'bold 9.5px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      ctx.beginPath(); ctx.arc(lvl.exit.x, lvl.exit.y, lvl.exit.r, 0, Math.PI * 2);
+      ctx.fillStyle = unlockedExit ? '#064e3b' : '#451a03'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = unlockedExit ? '#34d399' : '#f59e0b'; ctx.stroke();
+      ctx.fillStyle = '#ecfdf5'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(unlockedExit ? 'SAÍDA' : 'CHAVE', lvl.exit.x, lvl.exit.y);
 
       for (const pt of trail) {
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, ball.r * 0.55, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(16, 185, 129, ${(pt.alpha * 0.35).toFixed(3)})`;
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, ball.r * 0.55, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(16,185,129,${(pt.alpha * 0.35).toFixed(3)})`; ctx.fill();
       }
-
       if (ball.visible) {
-        const r = ball.r * ball.scale;
-        ctx.beginPath();
-        ctx.arc(ball.x, ball.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = '#10b981';
-        ctx.fill();
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = '#a7f3d0';
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#10b981'; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = '#a7f3d0'; ctx.stroke();
+        if (pulseWaveTimer > 0) {
+          const rad = (1 - pulseWaveTimer / 0.65) * 320;
+          ctx.beginPath(); ctx.arc(ball.x, ball.y, rad, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(192,132,252,${(pulseWaveTimer / 0.65).toFixed(2)})`; ctx.lineWidth = 4; ctx.stroke();
+        }
       }
 
       if (gameState === 'playing') {
-        drawMonster(nowSec, lvl);
+        ctx.beginPath(); ctx.arc(monster.x, monster.y, monster.r, 0, Math.PI * 2);
+        ctx.fillStyle = monster.stunTimer > 0 ? '#64748b' : '#431407'; ctx.fill();
+        ctx.lineWidth = 2.2; ctx.strokeStyle = monster.stunTimer > 0 ? '#c084fc' : '#f97316'; ctx.stroke();
       }
 
-      drawFogOverlay(lvl);
+      if (lvl.fogIntensity > 0 && ball.visible) {
+        const inSanctuary = lvl.sanctuaries.some((s) => Math.hypot(ball.x - s.x, ball.y - s.y) < s.r);
+        const innerR = inSanctuary ? 220 : 115;
+        const grad = ctx.createRadialGradient(ball.x, ball.y, innerR, ball.x, ball.y, 460);
+        grad.addColorStop(0, 'rgba(2,6,23,0)');
+        grad.addColorStop(1, `rgba(2,6,23,${(lvl.fogIntensity * 0.78).toFixed(2)})`);
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+      }
       ctx.restore();
     }
 
@@ -2932,105 +2141,64 @@
       if (!lastFrameTime) lastFrameTime = now;
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
-      update(dt, now / 1000);
-      draw(now / 1000);
+      update(dt, now / 1000); draw(now / 1000);
       requestAnimationFrame(loop);
     }
 
     function setKeyState(code, key, isDown) {
-      if (code === 'Space' && isDown) {
-        triggerDash();
-        return true;
-      }
-      if (code === 'ArrowLeft' || key === 'a' || key === 'A') {
-        pressed.left = isDown;
-        return true;
-      }
-      if (code === 'ArrowRight' || key === 'd' || key === 'D') {
-        pressed.right = isDown;
-        return true;
-      }
-      if (code === 'ArrowUp' || key === 'w' || key === 'W') {
-        pressed.up = isDown;
-        return true;
-      }
-      if (code === 'ArrowDown' || key === 's' || key === 'S') {
-        pressed.down = isDown;
-        return true;
-      }
+      if (code === 'Space' && isDown) { if (gameState === 'story_scene') startVictorySequence(); else triggerDash(); return true; }
+      if ((key === 'e' || key === 'E') && isDown) { triggerPulse(); return true; }
+      if (code === 'ArrowLeft' || key === 'a' || key === 'A') { pressed.left = isDown; return true; }
+      if (code === 'ArrowRight' || key === 'd' || key === 'D') { pressed.right = isDown; return true; }
+      if (code === 'ArrowUp' || key === 'w' || key === 'W') { pressed.up = isDown; return true; }
+      if (code === 'ArrowDown' || key === 's' || key === 'S') { pressed.down = isDown; return true; }
       return false;
     }
 
-    document.addEventListener('keydown', (e) => {
-      if (setKeyState(e.code, e.key, true)) e.preventDefault();
-    });
-
-    document.addEventListener('keyup', (e) => {
-      if (setKeyState(e.code, e.key, false)) e.preventDefault();
-    });
+    document.addEventListener('keydown', (e) => { if (setKeyState(e.code, e.key, true)) e.preventDefault(); });
+    document.addEventListener('keyup', (e) => { if (setKeyState(e.code, e.key, false)) e.preventDefault(); });
 
     canvas.addEventListener('pointerdown', () => {
+      if (gameState === 'story_scene') { startVictorySequence(); return; }
       const now = performance.now();
-      if (now - lastCanvasTap < 320) {
-        triggerDash();
-      }
+      if (now - lastCanvasTap < 320) triggerDash();
       lastCanvasTap = now;
     });
 
     gameTitle.addEventListener('dblclick', () => {
-      const progress = loadProgress();
-      progress.unlockedMax = LEVELS.length - 1;
-      saveProgressData(progress);
-      renderLevelPills();
+      const p = loadProgress(); p.unlockedMax = LEVELS.length - 1; saveProgressData(p); renderLevelPills();
       showToast('Modo teste: todas as 10 fases desbloqueadas!');
     });
 
     startBtn.addEventListener('click', () => beginPlay(true));
     retryLevelBtn.addEventListener('click', () => beginPlay(true));
     retryFromStartBtn.addEventListener('click', () => loadLevel(0, false));
-    dashBtn.addEventListener('click', () => {
-      audioCtx.ensureContext();
-      triggerDash();
-    });
-    calibrateBtn.addEventListener('click', () => {
-      audioCtx.ensureContext();
-      calibrateCenter(true);
-    });
-    resetLevelBtn.addEventListener('click', () => {
-      audioCtx.ensureContext();
-      loadLevel(currentLevelIndex, false);
-    });
-    replayLevelBtn.addEventListener('click', () => {
-      audioCtx.ensureContext();
-      loadLevel(currentLevelIndex, false);
-    });
+    replayStoryBtn.addEventListener('click', () => startStorySequence());
+    dashBtn.addEventListener('click', () => { audioCtx.ensureContext(); triggerDash(); });
+    pulseBtn.addEventListener('click', () => { audioCtx.ensureContext(); triggerPulse(); });
+    calibrateBtn.addEventListener('click', () => { audioCtx.ensureContext(); calibrateCenter(true); });
+    resetLevelBtn.addEventListener('click', () => { audioCtx.ensureContext(); loadLevel(currentLevelIndex, false); });
+    replayLevelBtn.addEventListener('click', () => { audioCtx.ensureContext(); loadLevel(currentLevelIndex, false); });
     nextLevelBtn.addEventListener('click', () => {
       audioCtx.ensureContext();
       const nextIdx = currentLevelIndex === LEVELS.length - 1 ? 0 : currentLevelIndex + 1;
       loadLevel(nextIdx, currentLevelIndex === LEVELS.length - 1);
     });
-    invertYBtn.addEventListener('click', () => {
-      tilt.invertY *= -1;
-      showToast(tilt.invertY === -1 ? 'Eixo vertical invertido' : 'Eixo vertical normal');
+    invertYBtn.addEventListener('click', () => { tilt.invertY *= -1; showToast(tilt.invertY === -1 ? 'Eixo vertical invertido' : 'Eixo vertical normal'); });
+    muteBtn.addEventListener('click', () => {
+      const m = audioCtx.toggleMute();
+      muteBtn.textContent = m ? 'Mudo: ON' : 'Mudo: OFF';
+      muteBtn.classList.toggle('active-toggle', !m);
     });
-    soundBtn.addEventListener('click', () => {
-      const on = audioCtx.toggle();
-      soundBtn.textContent = on ? 'Som: ON' : 'Som: OFF';
-      soundBtn.classList.toggle('active-toggle', on);
-      showToast(on ? 'Sons ativados' : 'Sons desativados');
+    audioModeBtn.addEventListener('click', () => {
+      audioCtx.cycleMode();
+      audioModeBtn.textContent = audioCtx.getModeLabel();
+      showToast(audioCtx.getModeLabel());
     });
     vibrateBtn.addEventListener('click', () => {
       const on = hapticFeedback.toggle();
       vibrateBtn.textContent = on ? 'Vibra: ON' : 'Vibra: OFF';
       vibrateBtn.classList.toggle('active-toggle', on);
-      if (on && hapticFeedback.isSupported()) {
-        navigator.vibrate(35);
-      }
-      showToast(on ? 'Vibração ativada' : 'Vibração desativada');
-    });
-
-    window.addEventListener('orientationchange', () => {
-      tilt.needsRecalibrate = true;
     });
 
     loadLevel(0, true);
